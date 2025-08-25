@@ -1,0 +1,97 @@
+#!/usr/bin/groovy
+podTemplate(label: 'conversion-api-agent',
+  containers: [
+    containerTemplate(
+      name: 'jnlp',
+      image: 'nexus.kinesso.ninja:5000/kinesso-devops/jnlp/jnlp-agent:3.10-1-alpine',
+      args: '${computer.jnlpmac} ${computer.name}'
+    ),
+    containerTemplate(
+      name: 'docker',
+      image: 'nexus.kinesso.ninja:5000/kinesso-devops/dind/docker:19.03.8-dind',
+      alwaysPullImage: true,
+      ttyEnabled: true,
+      privileged: true,
+      envVars: [
+        envVar(key: 'DOCKER_HOST', value: 'unix:///devops-share/docker.sock')
+      ]
+    ),
+    containerTemplate(
+      name: 'maven',
+      image: 'nexus.kinesso.ninja:5000/kinesso-devops/maven/kinesso-maven-3.6.3-jdk-11:v7',
+      args: 'bash -c "sleep 100000"',
+      alwaysPullImage: false,
+      ttyEnabled: true,
+      privileged: false,
+      resourceRequestMemory: '2000Mi',
+      resourceLimitMemory: '4000Mi',
+      envVars: [
+        envVar(key: 'DOCKER_HOST', value: 'unix:///devops-share/docker.sock')
+      ]
+    )
+  ],
+  volumes: [
+    emptyDirVolume(mountPath: '/devops-share', memory: false),
+  ],
+  imagePullSecrets: ['nexus-imagepull-secret']
+)
+{
+  node ('conversion-api-agent') {
+
+    stage ('Checkout code') {
+      checkout([
+        $class: 'GitSCM',
+        branches: [[name: "*/${params.BRANCH}"]],
+        doGenerateSubmoduleConfigurations: false,
+        extensions: [[$class: 'CleanCheckout']],
+        submoduleCfg: [],
+        userRemoteConfigs: scm.userRemoteConfigs
+      ])
+      sh 'echo hello'
+    }
+
+
+    stage ('Maven build') {
+      withCredentials([usernamePassword(credentialsId: 'Nexus-Jenkins-bot-user', usernameVariable: 'NEXUS_USERNAME', passwordVariable: 'NEXUS_PASSWORD')]) {
+        container('maven') {
+          echo "Running maven build..."
+          sh "set -x; cd $WORKSPACE; mvn -f rnb-dsp-tradedesk/pom.xml clean org.jacoco:jacoco-maven-plugin:0.7.4.201502262128:prepare-agent install -Duser.timezone=UTC -Dbuild.number=$BUILD_NUMBER"
+
+          echo "Copying necessary files..."
+          sh "set -x; cp $WORKSPACE/rnb-dsp-tradedesk/target/rnb-dsp-tradedesk.jar /devops-share/"
+        }
+      }
+    }
+
+    stage ('Docker Build & Push') {
+      withCredentials([usernamePassword(credentialsId: 'Nexus-Jenkins-bot-user', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+        container('docker') {
+            sh "apk add git"
+            echo "Login on Nexus repository..."
+            sh 'echo $PASSWORD | docker login --username $USERNAME --password-stdin nexus.kinesso.ninja:5000'
+
+            echo "Get build files..."
+            sh "set -x; pwd; cp -R /devops-share/. $WORKSPACE/"
+            sh "set -x; mkdir $WORKSPACE/scripts"
+            sh "set -x; cp -R $WORKSPACE/rnb-dsp-tradedesk/scripts/ $WORKSPACE/scripts/"
+            sh "set -x; mkdir $WORKSPACE/files"
+            sh "set -x; cp -R $WORKSPACE/rnb-dsp-tradedesk/files/ $WORKSPACE/files/"
+
+            sh "set -x; cp $WORKSPACE/rnb-dsp-tradedesk/devops/Dockerfile $WORKSPACE/"
+
+            script {
+              env.IMAGE_NAME = "${params.IMAGE_REPO}/${params.APP_NAME}:${env.BUILD_ID}-`git rev-parse --short HEAD`"
+              env.IMAGEID = "${env.BUILD_ID}-`git rev-parse --short HEAD`"
+            }
+            echo "Building docker image..."
+            sh "set -x; docker build -f Dockerfile -t ${env.IMAGE_NAME} $WORKSPACE"
+            echo "Pushing docker image to Nexus repository..."
+            sh "set -x; docker push ${env.IMAGE_NAME}"
+            sh "echo IMAGEID=${env.IMAGEID}>> rnbi-tradedesk"
+            sh "echo COMMAND=${params.COMMAND}>> rnbi-tradedesk"
+            archiveArtifacts 'rnbi-tradedesk'
+        }
+      }
+    }
+  }
+}

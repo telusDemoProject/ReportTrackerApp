@@ -1,0 +1,26 @@
+{
+    "Result": [
+        {
+            "ReportExecutionId": 33305864,
+            "ReportExecutionState": "Complete",
+            "LastStateChangeUTC": "2021-04-07T05:42:25.23",
+            "DisabledReason": null,
+            "Timezone": "America/New_York",
+            "ReportStartDateInclusive": "2021-03-14T00:00:00",
+            "ReportEndDateExclusive": "2021-03-15T00:00:00",
+            "ReportScheduleId": 7447894,
+            "ReportScheduleName": "F002_US_wsc5r0j_21040711",
+            "ReportDeliveries": [
+                {
+                    "ReportDestination": "S3",
+                    "DeliveredPath": "thetradedesk-useast-hdreports/scheduled/2021/03/14/Kinesso IDF2_1260496/F002_US_wsc5r0j_21040711_7447894/F002_US_wsc5r0j_21040711_2021-03-14_33305864.csv",
+                    "DeliveredUTC": "2021-04-07T05:42:24.947",
+                    "DownloadURL": "downloadurl_test",
+                    "DownloadURLExpirationUTC": "2021-04-09T20:09:41.5625059Z"
+                }
+            ]
+        }
+    ],
+    "ResultCount": 1,
+    "TotalFilteredCount": 1
+}

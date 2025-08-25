@@ -1,0 +1,21 @@
+{
+    "ReportScheduleId": 7448713,
+    "ReportScheduleName": "F002_US_wsc5r0j_21040712",
+    "RequestedByUserName": "API Login",
+    "CreationDateUtc": "2021-04-07T06:49:43.497",
+    "ReportTemplateId": 1271011,
+    "IsCompleted": true,
+    "ReportScheduleStatus": "Active",
+    "ReportFileFormat": "CSV",
+    "PartnerFilters": [
+        "wsc5r0j"
+    ],
+    "ReportDateRange": "Yesterday",
+    "TimeZone": "America/New_York",
+    "ReportDateFormat": "US",
+    "ReportNumericFormat": "US",
+    "IncludeHeaders": true,
+    "ReportFrequency": "Once",
+    "ScheduleStartDate": "2021-03-15T00:00:00",
+    "EmailAddresses": []
+}

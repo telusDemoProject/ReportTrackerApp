@@ -1,0 +1,18 @@
+{
+    "ReportScheduleName": "F002_US_wsc5r0j-alt3",
+    "ReportTemplateId": 1374963,
+    "ReportFileFormat": "CSV",
+    "PartnerFilters": [
+        "wsc5r0j"
+    ],
+    "ReportDateRange": "Custom",
+    "ReportStartDateInclusive": "2021-03-14",
+    "ReportEndDateExclusive": "2021-03-15",
+    "TimeZone": "America/New_York",
+    "ReportDateFormat": "US",
+    "ReportNumericFormat": "US",
+    "IncludeHeaders": true,
+    "LookbackDays": 1,
+    "ReportFrequency": "Once",
+    "IsOfflineConversionFilter": false
+}

@@ -1,0 +1,742 @@
+{
+	"AE": {
+		"partnerids": ["yaeorug"],
+		"timezone": "Asia/Dubai",
+		"F002": {
+			"yaeorug": 9192019
+		},
+		"F004": {
+			"yaeorug": 91920204
+		},
+		"PMP": {
+			"yaeorug": 9281489
+		},
+		"DEVICE": {
+			"yaeorug": 9281488
+		},
+		"URL": {
+			"yaeorug": 9377915
+		},
+		"GEO": {
+			"yaeorug": 9377917
+		}
+	},
+	"AF": {
+		"partnerids": ["0b1zkvj"],
+		"timezone": "Australia/Sydney",
+		"F002": {
+			"0b1zkvj": 15247676
+		},
+		"F004": {
+			"0b1zkvj": 15247679
+		},
+		"PMP": {
+			"0b1zkvj": 15247893
+		},
+		"DEVICE": {
+			"0b1zkvj": 15248170
+		},
+		"URL": {
+			"0b1zkvj": 15248238
+		},
+		"GEO": {
+			"0b1zkvj": 15248171
+		}
+	},
+	"AT": {
+		"partnerids": ["ss3dibs"],
+		"timezone": "Europe/Rome",
+		"F002": {
+			"ss3dibs": 10947719
+		},
+		"F004": {
+			"ss3dibs": 10947801
+		},
+		"PMP": {
+			"ss3dibs": 10947805
+		},
+		"DEVICE": {
+			"ss3dibs": 10947813
+		},
+		"URL": {
+			"ss3dibs": 10947818
+		},
+		"GEO": {
+			"ss3dibs": 10947823
+		}
+	},
+	"AU": {
+		"partnerids": ["tvyfsuj","2okyo6v"],
+		"timezone": "Australia/Sydney",
+		"F002": {
+			"tvyfsuj": 9193556,
+			"2okyo6v": 9193558
+		},
+		"F004": {
+			"tvyfsuj": 9193557,
+			"2okyo6v": 9193559
+		},
+		"PMP": {
+			"tvyfsuj": 9281496,
+			"2okyo6v": 9281498
+		},
+		"DEVICE": {
+			"tvyfsuj": 9281495,
+			"2okyo6v": 9281497
+		},
+		"URL": {
+			"tvyfsuj": 9377920,
+			"2okyo6v": 9377923
+		},
+		"GEO": {
+			"tvyfsuj": 9377921,
+			"2okyo6v": 9377924
+		}
+	},
+	"CA":{
+		"partnerids": ["ajfe3rx","w7fwhm3","w0miaid","hvjztph","pibbfs6","pkhmijw"],
+		"timezone": "America/New_York",
+		"F002": {
+			"ajfe3rx": 9193739,
+			"w7fwhm3": 9193747,
+			"w0miaid": 17666460,
+			"hvjztph": 17666476,
+			"pibbfs6": 21895352,
+			"pkhmijw": 25443909
+		},
+		"F004": {
+			"ajfe3rx": 9193743,
+			"w7fwhm3": 9193748,
+			"w0miaid": 17666463,
+			"hvjztph": 17666478,
+			"pibbfs6": 21882263,
+			"pkhmijw": 25444521
+		},
+		"F005": {
+			"ajfe3rx": 9884682,
+			"w7fwhm3": 9884684,
+			"w0miaid": 17666464,
+			"hvjztph": 17667013,
+			"pibbfs6": 21882509,
+			"pkhmijw": 25444393
+		},
+		"PMP": {
+			"ajfe3rx": 9281500,
+			"w7fwhm3": 9281502,
+			"w0miaid": 17666469,
+			"hvjztph": 17667037,
+			"pibbfs6": 21886040,
+			"pkhmijw": 25443867
+		},
+		"DEVICE": {
+			"ajfe3rx": 9281499,
+			"w7fwhm3": 9281501,
+			"w0miaid": 17666466,
+			"hvjztph": 17667014,
+			"pibbfs6": 21886754,
+			"pkhmijw": 25443771
+		},
+		"URL": {
+			"ajfe3rx": 9384793,
+			"w7fwhm3": 9384798,
+			"w0miaid": 17666472,
+			"hvjztph": 17669894,
+			"pibbfs6": 21886863,
+			"pkhmijw": 25443744
+		},
+		"GEO": {
+			"ajfe3rx": 9384796,
+			"w7fwhm3": 9384801,
+			"w0miaid": 17666474,
+			"hvjztph": 17669897,
+			"pibbfs6": 21886988,
+			"pkhmijw": 25443720
+		}
+	},
+	"DE":{
+		"partnerids": ["106zpmb","gdfb73c","uoe1de0"],
+		"timezone": "Europe/Berlin",
+		"F002": {
+			"106zpmb": 9193755,
+			"gdfb73c": 9193759,
+			"uoe1de0": 25112336
+		},
+		"F004": {
+			"106zpmb": 9193757,
+			"gdfb73c": 9193761,
+			"uoe1de0": 25110194
+		},
+		"PMP": {
+			"106zpmb": 9281504,
+			"gdfb73c": 9281506,
+			"uoe1de0": 25110137
+		},
+		"DEVICE": {
+			"106zpmb": 9281503,
+			"gdfb73c": 9281505,
+			"uoe1de0": 25110120
+		},
+		"URL": {
+			"106zpmb": 9384811,
+			"gdfb73c": 9384814,
+			"uoe1de0": 25110101
+		},
+		"GEO": {
+			"106zpmb": 9384812,
+			"gdfb73c": 9384816,
+			"uoe1de0": 25109593
+		}
+	},
+	"ES": {
+		"partnerids": ["1wqkcvm","62rjc8b","n3k0ltr","gml36ic","mie6noc"],
+		"timezone": "Europe/Paris",
+		"F002": {
+			"1wqkcvm": 9181226,
+			"62rjc8b": 9181228,
+			"n3k0ltr": 9181229,
+			"gml36ic": 9181231,
+			"mie6noc": 25444694
+		},
+		"F004": {
+			"1wqkcvm": 9191623,
+			"62rjc8b": 9191625,
+			"n3k0ltr": 9191626,
+			"gml36ic": 9191627,
+			"mie6noc": 25444630
+		},
+		"PMP": {
+			"1wqkcvm": 9281175,
+			"62rjc8b": 9281181,
+			"n3k0ltr": 9281183,
+			"gml36ic": 9281186,
+			"mie6noc": 25444864
+		},
+		"DEVICE": {
+			"1wqkcvm": 9281174,
+			"62rjc8b": 9281178,
+			"n3k0ltr": 9281182,
+			"gml36ic": 9281184,
+			"mie6noc": 25444900
+		},
+		"URL": {
+			"1wqkcvm": 9377782,
+			"62rjc8b": 9377796,
+			"n3k0ltr": 9377831,
+			"gml36ic": 9377833,
+			"mie6noc": 25444959
+		},
+		"GEO": {
+			"1wqkcvm": 9377785,
+			"62rjc8b": 9377817,
+			"n3k0ltr": 9377832,
+			"gml36ic": 9377834,
+			"mie6noc": 25444975
+		}
+	},
+	"FR":{
+		"partnerids": ["wizz47y"],
+		"timezone": "Europe/Paris",
+		"F002": {
+			"wizz47y": 9195734
+		},
+		"F004": {
+			"wizz47y": 9195736
+		},
+		"PMP": {
+			"wizz47y": 9281509
+		},
+		"DEVICE": {
+			"wizz47y": 9281507
+		},
+		"URL": {
+			"wizz47y": 9384818
+		},
+		"GEO": {
+			"wizz47y": 9384819
+		}
+	},
+	"GR": {
+		"partnerids": ["r2z6gsw"],
+		"timezone": "Pacific/Auckland",
+		"F002": {
+			"r2z6gsw": 9180013
+		},
+		"F004": {
+			"r2z6gsw": 9182812
+		},
+		"PMP": {
+			"r2z6gsw": 9281194
+		},
+		"DEVICE": {
+			"r2z6gsw": 9281190
+		},
+		"URL": {
+			"r2z6gsw": 9377907
+		},
+		"GEO": {
+			"r2z6gsw": 9377908
+		}
+	},
+	"HK": {
+		"partnerids": ["z5d9bql","wuvcti6"],
+		"timezone": "Asia/Shanghai",
+		"F002": {
+			"z5d9bql": 9192010,
+			"wuvcti6": 22058700
+		},
+		"F004": {
+			"z5d9bql": 9192011,
+			"wuvcti6": 22237714
+		},
+		"PMP": {
+			"z5d9bql": 9281204,
+			"wuvcti6": 22239306
+		},
+		"DEVICE": {
+			"z5d9bql": 9281203,
+			"wuvcti6": 22239414
+		},
+		"URL": {
+			"z5d9bql": 9377909,
+			"wuvcti6": 22239472
+		},
+		"GEO": {
+			"z5d9bql": 9377910,
+			"wuvcti6": 22239521
+		}
+	},
+	"HU":{
+		"partnerids": ["dzisfc4","kwz8kh7"],
+		"timezone": "Europe/Budapest",
+		"F002": {
+			"dzisfc4": 9195746,
+			"kwz8kh7": 9195752
+		},
+		"F004": {
+			"dzisfc4": 9195749,
+			"kwz8kh7": 9195761
+		},
+		"PMP": {
+			"dzisfc4": 9281511,
+			"kwz8kh7": 9281513
+		},
+		"DEVICE": {
+			"dzisfc4": 9281510,
+			"kwz8kh7": 9281512
+		},
+		"URL": {
+			"dzisfc4": 9384904,
+			"kwz8kh7": 9384912
+		},
+		"GEO": {
+			"dzisfc4": 9384907,
+			"kwz8kh7": 9384914
+		}
+	},
+	"IT":{
+		"partnerids": ["z2br9ac"],
+		"timezone": "Europe/Rome",
+		"F002": {
+			"z2br9ac": 9195774
+		},
+		"F004": {
+			"z2br9ac": 9195778
+		},
+		"PMP": {
+			"z2br9ac": 9281934
+		},
+		"DEVICE": {
+			"z2br9ac": 9281932
+		},
+		"URL": {
+			"z2br9ac": 9384922
+		},
+		"GEO": {
+			"z2br9ac": 9384923
+		}
+	},
+	"JP":{
+		"partnerids": ["ob858r3"],
+		"timezone": "Asia/Tokyo",
+		"F002": {
+			"ob858r3": 9195789
+		},
+		"F004": {
+			"ob858r3": 9195792
+		},
+		"PMP": {
+			"ob858r3": 9281938
+		},
+		"DEVICE": {
+			"ob858r3": 9281936
+		},
+		"URL": {
+			"ob858r3": 9384926
+		},
+		"GEO": {
+			"ob858r3": 9384928
+		}
+	},
+	"MX":{
+		"partnerids": ["08653ub","wuvbjo3"],
+		"timezone": "America/Mexico_City",
+		"F002": {
+			"08653ub": 9195809,
+			"wuvbjo3": 9195812
+		},
+		"F004": {
+			"08653ub": 9195811,
+			"wuvbjo3": 9195816
+		},
+		"PMP": {
+			"08653ub": 9281940,
+			"wuvbjo3": 9281942
+		},
+		"DEVICE": {
+			"08653ub": 9281939,
+			"wuvbjo3": 9281941
+		},
+		"URL": {
+			"08653ub": 9384934,
+			"wuvbjo3": 9384938
+		},
+		"GEO": {
+			"08653ub": 9384937,
+			"wuvbjo3": 9384939
+		}
+	},
+	"MY": {
+		"partnerids": ["gu82rrw","9zuy3l9q","dxrssxj","xly18r4"],
+		"timezone": "Asia/Hong_Kong",
+		"F002": {
+			"gu82rrw": 9179948,
+			"9zuy3l9q": 9179949,
+			"dxrssxj": 9179950,
+			"xly18r4": 9179951
+		},
+		"F004": {
+			"gu82rrw": 9191615,
+			"9zuy3l9q": 9191616,
+			"dxrssxj": 9191617,
+			"xly18r4": 9191618
+		},
+		"PMP": {
+			"gu82rrw": 9279362,
+			"9zuy3l9q": 9279364,
+			"dxrssxj": 9279366,
+			"xly18r4": 9279370
+		},
+		"DEVICE": {
+			"gu82rrw": 9279360,
+			"9zuy3l9q": 9279363,
+			"dxrssxj": 9279365,
+			"xly18r4": 9279368
+		},
+		"URL": {
+			"gu82rrw": 9375695,
+			"9zuy3l9q": 9375699,
+			"dxrssxj": 9375704,
+			"xly18r4": 9375707
+		},
+		"GEO": {
+			"gu82rrw": 9375697,
+			"9zuy3l9q": 9375703,
+			"dxrssxj": 9375706,
+			"xly18r4": 9375711
+		}
+	},
+	"NL": {
+		"partnerids": ["zr5f5a7","hem38bt","juhztj6","57hgnse"],
+		"timezone": "Europe/Amsterdam",
+		"F002": {
+			"zr5f5a7": 9181238,
+			"hem38bt": 9181239,
+			"juhztj6": 9181240,
+			"57hgnse": 21895369
+		},
+		"F004": {
+			"zr5f5a7": 9191620,
+			"hem38bt": 9191621,
+			"juhztj6": 9191622,
+			"57hgnse": 21819710
+		},
+		"PMP": {
+			"zr5f5a7": 9281165,
+			"hem38bt": 9281167,
+			"juhztj6": 9281169,
+			"57hgnse": 21887977
+		},
+		"DEVICE": {
+			"zr5f5a7": 9281164,
+			"hem38bt": 9281166,
+			"juhztj6": 9281168,
+			"57hgnse": 21887896
+		},
+		"URL": {
+			"zr5f5a7": 9375714,
+			"hem38bt": 9375718,
+			"juhztj6": 9375720,
+			"57hgnse": 21887716
+		},
+		"GEO": {
+			"zr5f5a7": 9375716,
+			"hem38bt": 9375719,
+			"juhztj6": 9375721,
+			"57hgnse": 21887583
+		}
+	},
+	"PL":{
+		"partnerids": ["ly3sgkf"],
+		"timezone": "Europe/Paris",
+		"F002": {
+			"ly3sgkf": 9192014
+		},
+		"F004": {
+			"ly3sgkf": 9192016
+		},
+		"PMP": {
+			"ly3sgkf": 9281206
+		},
+		"DEVICE": {
+			"ly3sgkf": 9281205
+		},
+		"URL": {
+			"ly3sgkf": 9377911
+		},
+		"GEO": {
+			"ly3sgkf": 9377912
+		}
+	},
+	"SG": {
+		"partnerids": ["c7kxaeo","162lt93","5gq1wzq","h2f2m2g"],
+		"timezone": "Asia/Singapore",
+		"F002": {
+			"c7kxaeo": 9179880,
+			"162lt93": 9179881,
+			"5gq1wzq": 9179882,
+			"h2f2m2g": 9179886
+		},
+		"F004": {
+			"c7kxaeo": 9191605,
+			"162lt93": 9191607,
+			"5gq1wzq": 9191608,
+			"h2f2m2g": 9191609
+		},
+		"PMP": {
+			"c7kxaeo": 9279350,
+			"162lt93": 9279352,
+			"5gq1wzq": 9279354,
+			"h2f2m2g": 9279357
+		},
+		"DEVICE": {
+			"c7kxaeo": 9279349,
+			"162lt93": 9279351,
+			"5gq1wzq": 9279353,
+			"h2f2m2g": 9279355
+		},
+		"URL": {
+			"c7kxaeo": 9375673,
+			"162lt93": 9375678,
+			"5gq1wzq": 9375680,
+			"h2f2m2g": 9375685
+		},
+		"GEO": {
+			"c7kxaeo": 9375676,
+			"162lt93": 9375679,
+			"5gq1wzq": 9375682,
+			"h2f2m2g": 9375690
+		}
+	},
+	"TW": {
+		"partnerids": ["gorhyrc"],
+		"timezone": "Asia/Shanghai",
+		"F002": {
+			"gorhyrc": 9196505
+		},
+		"F004": {
+			"gorhyrc": 9196506
+		},
+		"PMP": {
+			"gorhyrc": 9281961
+		},
+		"DEVICE": {
+			"gorhyrc": 9281958
+		},
+		"URL": {
+			"gorhyrc": 9384947
+		},
+		"GEO": {
+			"gorhyrc": 9384949
+		}
+	},
+	"UK": {
+		"partnerids": ["4fx2gbx","a3xe20f","a4jqxlv","qtcsute","ut7iqni","a3d5g30"],
+		"timezone": "Europe/London",
+		"F002": {
+			"4fx2gbx": 9196493,
+			"a3xe20f": 9196496,
+			"a4jqxlv": 9196500,
+			"qtcsute": 9196502,
+			"ut7iqni": 10541243,
+			"a3d5g30": 25114049
+		},
+		"F004": {
+			"4fx2gbx": 9196494,
+			"a3xe20f": 9196497,
+			"a4jqxlv": 9196501,
+			"qtcsute": 9196503,
+			"ut7iqni": 10541257,
+			"a3d5g30": 25445160
+		},
+		"PMP": {
+			"4fx2gbx": 9281949,
+			"a3xe20f": 9281951,
+			"a4jqxlv": 9281954,
+			"qtcsute": 9281957,
+			"ut7iqni": 10541302,
+			"a3d5g30": 25114250
+		},
+		"DEVICE": {
+			"4fx2gbx": 9281948,
+			"a3xe20f": 9281950,
+			"a4jqxlv": 9281952,
+			"qtcsute": 9281955,
+			"ut7iqni": 10594450,
+			"a3d5g30": 25114293
+		},
+		"URL": {
+			"4fx2gbx": 9385042,
+			"a3xe20f": 9385046,
+			"a4jqxlv": 9385050,
+			"qtcsute": 9385054,
+			"ut7iqni": 10594288,
+			"a3d5g30": 25114348
+		},
+		"GEO": {
+			"4fx2gbx": 9385044,
+			"a3xe20f": 9385048,
+			"a4jqxlv": 9385053,
+			"qtcsute": 9385055,
+			"ut7iqni": 10594440,
+			"a3d5g30": 25114521
+		}
+	},
+	"US": {
+		"partnerids": ["eym22p2","0iu96jr","bcg5qu0","jzm6ltx","oef99w7","wsc5r0j","8xsou2b","f7apy1g"],
+		"timezone": "America/New_York",
+		"F002": {
+			"eym22p2": 9179695,
+			"0iu96jr": 9179698,
+			"bcg5qu0": 9179699,
+			"jzm6ltx": 9179700,
+			"oef99w7": 9179701,
+			"wsc5r0j": 9179694,
+			"8xsou2b": 13627399,
+			"f7apy1g": 25105037
+		},
+		"F004": {
+			"eym22p2": 9182835,
+			"0iu96jr": 9182838,
+			"bcg5qu0": 9182839,
+			"jzm6ltx": 9182841,
+			"oef99w7": 9182842,
+			"wsc5r0j": 9182834,
+			"8xsou2b": 16257870,
+			"f7apy1g": 25107256
+		},
+		"F005": {
+			"eym22p2": 9884383,
+			"0iu96jr": 9884385,
+			"bcg5qu0": 9884390,
+			"jzm6ltx": 9884652,
+			"oef99w7": 9884655,
+			"wsc5r0j": 9469227,
+			"8xsou2b": 13627401,
+			"f7apy1g": 25106927
+		},
+		"PMP": {
+			"eym22p2": 9278000,
+			"0iu96jr": 9278009,
+			"bcg5qu0": 9278013,
+			"jzm6ltx": 9278019,
+			"oef99w7": 9278025,
+			"wsc5r0j": 9277995,
+			"8xsou2b": 13627403,
+			"f7apy1g": 25107512
+		},
+		"DEVICE": {
+			"eym22p2": 9277999,
+			"0iu96jr": 9278008,
+			"bcg5qu0": 9278012,
+			"jzm6ltx": 9278018,
+			"oef99w7": 9278023,
+			"wsc5r0j": 9277993,
+			"8xsou2b": 13627402,
+			"f7apy1g": 25107547
+		},
+		"URL": {
+			"eym22p2": 9278004,
+			"0iu96jr": 9278010,
+			"bcg5qu0": 9278015,
+			"jzm6ltx": 9278020,
+			"oef99w7": 9278026,
+			"wsc5r0j": 9277996,
+			"8xsou2b": 13627405,
+			"f7apy1g": 25107560
+		},
+		"GEO": {
+			"eym22p2": 9278006,
+			"0iu96jr": 9278011,
+			"bcg5qu0": 9278016,
+			"jzm6ltx": 9278021,
+			"oef99w7": 9278027,
+			"wsc5r0j": 9277997,
+			"8xsou2b": 13627407,
+			"f7apy1g": 25109173
+		}
+	},
+	"ZA": {
+		"partnerids": ["x450037"],
+		"timezone": "Africa/Johannesburg",
+		"F002": {
+			"x450037": 9196507
+		},
+		"F004": {
+			"x450037": 9196508
+		},
+		"PMP": {
+			"x450037": 9281966
+		},
+		"DEVICE": {
+			"x450037": 9281965
+		},
+		"URL": {
+			"x450037": 9375670
+		},
+		"GEO": {
+			"x450037": 9375671
+		}
+	},
+	"PT": {
+		"partnerids": ["kh4f41q"],
+		"timezone": "Europe/Brussels",
+		"F002": {
+			"kh4f41q": 23218618
+		},
+		"F004": {
+			"kh4f41q": 23218647
+		},
+		"PMP": {
+			"kh4f41q": 23252290
+		},
+		"DEVICE": {
+			"kh4f41q": 23252347
+		},
+		"URL": {
+			"kh4f41q": 23252385
+		},
+		"GEO": {
+			"kh4f41q": 23252420
+		}
+	}
+}

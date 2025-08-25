@@ -1,0 +1,93 @@
+#!/bin/bash
+#
+# Startup script for a spring boot project tradedesk
+#
+# chkconfig: - 84 16
+# description: spring boot project
+
+# Source function library.
+[ -f "/etc/rc.d/init.d/functions" ] && . /etc/rc.d/init.d/functions
+
+# the name of the project, will also be used for the war file, log file, ...
+PROJECT=cadreon-tradedesk
+PROJECT_NAME=rnb-dsp-tradedesk
+DSP=tradedesk
+# the user which should run the service
+SERVICE_USER=root
+# base directory for the spring boot jar
+SPRINGBOOTAPP_HOME=/usr/local/$DSP
+export SPRINGBOOTAPP_HOME
+
+# the spring boot war-file
+SPRINGBOOTAPP_JAR="$SPRINGBOOTAPP_HOME/$PROJECT_NAME.jar"
+
+# java executable for spring boot app, change if you have multiple jdks installed
+SPRINGBOOTAPP_JAVA=$(which java)
+
+# spring boot log-file
+LOG="/var/log/$PROJECT/$PROJECT_NAME.log"
+
+LOCK="/var/lock/subsys/$PROJECT_NAME"
+PIDFILE="/var/run/$PROJECT_NAME.pid"
+
+RETVAL=0
+
+pid_of_spring_boot() {
+    pgrep -f "java.*$PROJECT_NAME"
+}
+
+start() {
+    if [ -f "$PIDFILE" ] && kill -0 $(cat "$PIDFILE"); then
+      echo "Service $PROJECT_NAME already running" >&2
+      return 1
+    fi
+
+    [ ! -f /root/bin/cfgcfg ] && echo "/root/bin/cfg doesnt exist! Exiting.." && exit 1
+    /root/bin/cfgcfg /etc/cadreon/template-${PROJECT}.conf $SPRINGBOOTAPP_HOME/files/constants.properties
+
+    echo -n $"Starting $PROJECT: "
+   
+#    pid_of_spring_boot > /dev/null
+    RETVAL=$?
+    [ $RETVAL = 0 ] && success $"$STRING" || failure $"$STRING"
+    echo
+
+    [ $RETVAL = 0 ] && touch "$LOCK"
+}
+
+stop() {
+  if [ ! -f "$PIDFILE" ] || ! kill -0 $(cat "$PIDFILE"); then
+    echo "Service $PROJECT_NAME not running" >&2
+    return 1
+  fi
+  echo "Stopping $PROJECT_NAME service" >&2
+  kill -15 $(cat "$PIDFILE")
+  retval=$?
+  [ $RETVAL = 0 ] && rm -f "$PIDFILE" && rm -f "$LOCK"
+  [ $RETVAL = 0 ] && success $"$STRING" || failure $"$STRING"
+  echo
+}
+
+# See how we were called.
+case "$1" in
+    start)
+        start
+        ;;
+    stop)
+        stop
+        ;;
+    status)
+        status -p $PIDFILE $PROJECT
+        RETVAL=$?
+        exit $RETVAL
+        ;;
+    restart)
+        stop
+        start
+        ;;
+    *)
+        echo $"Usage: $0 {start|stop|restart|status}"
+        exit 1
+esac
+
+exit $RETVAL
