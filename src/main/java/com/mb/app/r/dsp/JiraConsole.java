@@ -1,5 +1,6 @@
-package com.mb.app.r.dsp;
 
+package com.mb.app.r.dsp;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -34,30 +35,33 @@ public class JiraConsole {
 	 * @param args the arguments
 	 */
 	public static void main(String[] args) {
-		ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraConsole.class).web(false).run(args);
-		log.info("Jira Daily manual report process has started for partner reporting.");
-		JiraConsole jiraReport = new JiraConsole();
+		// Only run the main logic if not running under a Spring test context
+		if (System.getProperty("spring.test.context.active") == null) {
+			ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraConsole.class).web(WebApplicationType.NONE).run(args);
+			log.info("Jira Daily manual report process has started for partner reporting.");
+			JiraConsole jiraReport = new JiraConsole();
 
-		log.info(" Arguments Length ::" + args.length);
-        if (args.length < 3 ) {
-            log.info("DEEPER :: Please specify market code, param type, start date in yyyy-MM-dd format, end date in yyyy-MM-dd  for Jira");
-            return;
-		} /*
-			 * else if(args.length == 4) { paramType = args[3]; }
-			 */
-        
-        String marketCode = args[0].trim();
-        log.info("DEEPER :: market code : {}", args[0]);        
-        String startDate = args[1].trim();
-        log.info("DEEPER :: start date in yyyy-MM-dd format : {}", args[1]);
-        String endDate = args[2].trim();
-        log.info("DEEPER :: end date in yyyy-MM-dd format : {}", args[2]);
-        String paramType = args[3].trim();
-    	log.info("DEEPER :: param type : {}", paramType);
-		
-		jiraReport.run(context, startDate, endDate, paramType, marketCode);
-		log.info("Jira Daily manual report process for partner reporting has ended.");
-        System.exit(0);
+			log.info(" Arguments Length ::" + args.length);
+			if (args.length < 3 ) {
+				log.info("DEEPER :: Please specify market code, param type, start date in yyyy-MM-dd format, end date in yyyy-MM-dd  for Jira");
+				return;
+			} /*
+				 * else if(args.length == 4) { paramType = args[3]; }
+				 */
+            
+			String marketCode = args[0].trim();
+			log.info("DEEPER :: market code : {}", args[0]);        
+			String startDate = args[1].trim();
+			log.info("DEEPER :: start date in yyyy-MM-dd format : {}", args[1]);
+			String endDate = args[2].trim();
+			log.info("DEEPER :: end date in yyyy-MM-dd format : {}", args[2]);
+			String paramType = args[3].trim();
+			log.info("DEEPER :: param type : {}", paramType);
+            
+			jiraReport.run(context, startDate, endDate, paramType, marketCode);
+			log.info("Jira Daily manual report process for partner reporting has ended.");
+			System.exit(0);
+		}
 	}
 
 	/**

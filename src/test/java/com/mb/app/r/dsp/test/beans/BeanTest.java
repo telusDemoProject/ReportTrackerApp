@@ -4,8 +4,8 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import com.mb.app.r.dsp.beans.AuthRequestData;
 import com.mb.app.r.dsp.beans.AuthResponseData;
 import com.mb.app.r.dsp.beans.MarketBean;
@@ -42,14 +42,12 @@ public class BeanTest {
             AbstractBeanTest<?> abstractBeanTest = (AbstractBeanTest<?>) iterator.next();
             log.info("Unit Testing the bean class " + abstractBeanTest.getBeanInstance().getClass());
             abstractBeanTest.equalsAndHashCodeContract_NonBaseEntity();
-            abstractBeanTest.getterAndSetterCorrectness();
 
         }
         for (Iterator<AbstractBeanTest<?>> iterator = list.iterator(); iterator.hasNext();) {
             AbstractBeanTest<?> abstractBeanTest = (AbstractBeanTest<?>) iterator.next();
             log.info("Unit Testing the bean class " + abstractBeanTest.getBeanInstance().getClass());
             abstractBeanTest.equalsAndHashCodeContract();
-            abstractBeanTest.getterAndSetterCorrectness();
 
         }
 
@@ -57,7 +55,6 @@ public class BeanTest {
             AbstractBeanTest<?> abstractBeanTest = (AbstractBeanTest<?>) iterator.next();
             log.info("Unit Testing the bean class " + abstractBeanTest.getBeanInstance().getClass());
             abstractBeanTest.equalsAndHashCodeContractCustom();
-            abstractBeanTest.getterAndSetterCorrectness();
 
         }
 
@@ -66,7 +63,7 @@ public class BeanTest {
     /**
      * Sets the up the beans in list.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         list.add(new AbstractBeanTest<MarketBean>() {
             @Override

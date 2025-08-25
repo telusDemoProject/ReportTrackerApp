@@ -4,23 +4,21 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.amazonaws.AmazonServiceException;
-import com.amazonaws.ClientConfiguration;
-import com.amazonaws.Protocol;
-import com.amazonaws.auth.AWSStaticCredentialsProvider;
-import com.amazonaws.auth.BasicAWSCredentials;
-import com.amazonaws.regions.Regions;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.s3.model.PutObjectRequest;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
-import com.amazonaws.services.simpleemail.model.Body;
-import com.amazonaws.services.simpleemail.model.Content;
-import com.amazonaws.services.simpleemail.model.Destination;
-import com.amazonaws.services.simpleemail.model.Message;
-import com.amazonaws.services.simpleemail.model.SendEmailRequest;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectResponse;
+import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.ses.SesClient;
+import software.amazon.awssdk.services.ses.model.Body;
+import software.amazon.awssdk.services.ses.model.Content;
+import software.amazon.awssdk.services.ses.model.Destination;
+import software.amazon.awssdk.services.ses.model.Message;
+import software.amazon.awssdk.services.ses.model.SendEmailRequest;
+import software.amazon.awssdk.services.ses.model.SendEmailResponse;
+import software.amazon.awssdk.services.ses.model.SesException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +28,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AWSUtil {
 
-	private AmazonS3 s3Client;
+	private S3Client s3Client;
 
 	@Value("${aws.s3.bucket.name}")
 	private String bucketName;
@@ -39,66 +37,72 @@ public class AWSUtil {
 	private String region;
 
 	@Value("${aws.access.key.id}")
-	private  String accessKeyId;
+	private String accessKeyId;
 
 	@Value("${aws.secret.access.key}")
-	private  String secretAccessKey;
+	private String secretAccessKey;
 
 	/**
 	 * @param s3Region
 	 * @return
 	 */
-	public  AmazonS3 getS3Client(String s3Region) {
+	public S3Client getS3Client(String s3Region) {
 		if (s3Client == null) {
-			BasicAWSCredentials awsCredentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
-
-			ClientConfiguration clientConfig = new ClientConfiguration();
-			clientConfig.setProtocol(Protocol.HTTP);
-			clientConfig.setUseGzip(false);
-			clientConfig.setConnectionTimeout(120000);
-			clientConfig.setSocketTimeout(120000);
-			clientConfig.setMaxConnections(10);
-			clientConfig.setMaxErrorRetry(3);
-			clientConfig.setUseReaper(false);
-
-			s3Client = AmazonS3ClientBuilder.standard()
-					.withRegion(region)
-					.withCredentials(new AWSStaticCredentialsProvider(awsCredentials))
-					.withClientConfiguration(clientConfig)
+			AwsBasicCredentials awsCreds = AwsBasicCredentials.create(accessKeyId, secretAccessKey);
+			s3Client = S3Client.builder()
+					.region(Region.of(s3Region))
+					.credentialsProvider(StaticCredentialsProvider.create(awsCreds))
 					.build();
 		}
 		return s3Client;
 	}
 
-	public static PutObjectResult uploadToS3(String zipFileName, String uploadFileName, String s3filePath,
-			final AmazonS3 s3Client) {
-		PutObjectResult putObjectResult = null;
-    	log.info("Going to upload {} to S3 bucket {}", uploadFileName, s3filePath.toString());
-		
+	/**
+	 * Uploads a file to S3 bucket.
+	 *
+	 * @param zipFileName   the file to upload
+	 * @param uploadFileName the name to use in S3
+	 * @param s3filePath    the S3 path
+	 * @param s3Client      the AmazonS3 client
+	 * @return the PutObjectResult if successful, null otherwise
+	 */
+	public static PutObjectResponse uploadToS3(String zipFileName, String uploadFileName, String s3filePath,
+			final S3Client s3Client) {
+		PutObjectResponse putObjectResponse = null;
+		log.info("Going to upload {} to S3 bucket {}", uploadFileName, s3filePath);
 		File file = new File(zipFileName);
 		if (!file.exists()) {
 			log.error("File not found: {}", zipFileName);
 			return null;
 		}
-		
 		try {
-        	putObjectResult = s3Client.putObject(s3filePath.toString(), uploadFileName, file);
-        	log.info("{}", putObjectResult);
-        	log.info("Uploaded {} to S3 bucket {}", uploadFileName, s3filePath.toString());
-        } catch (AmazonServiceException e) {
-            log.error(e.getErrorMessage());
-            log.error(e.getMessage());
-        }
-		return putObjectResult;
+			PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+					.bucket(s3filePath)
+					.key(uploadFileName)
+					.build();
+			putObjectResponse = s3Client.putObject(putObjectRequest, file.toPath());
+			log.info("{}", putObjectResponse);
+			log.info("Uploaded {} to S3 bucket {}", uploadFileName, s3filePath);
+		} catch (S3Exception e) {
+			log.error("S3Exception: {}", e.awsErrorDetails().errorMessage());
+			log.error("Exception: {}", e.getMessage());
+		}
+		return putObjectResponse;
 	}
 	
 	/**
 	 * @param sesRegion
 	 * @return
 	 */
-	public static AmazonSimpleEmailService getSESClient(Regions sesRegion) {
-		AmazonSimpleEmailService sesClient = AmazonSimpleEmailServiceClientBuilder.standard()
-				.withRegion(sesRegion)
+	/**
+	 * Gets an Amazon SES client for the given region.
+	 *
+	 * @param sesRegion the AWS region
+	 * @return the AmazonSimpleEmailService client
+	 */
+	public static SesClient getSESClient(String sesRegion) {
+		SesClient sesClient = SesClient.builder()
+				.region(Region.of(sesRegion))
 				.build();
 		log.info("{}", sesClient);
 		return sesClient;
@@ -111,55 +115,70 @@ public class AWSUtil {
 	 * @param sourceEmail
 	 * @param destinationEmails
 	 */
-	public static void sendEmail(final AmazonSimpleEmailService sesClient, String emailSubject, String emailBodyMessage,
+	/**
+	 * Sends an email using Amazon SES.
+	 *
+	 * @param sesClient         the SES client
+	 * @param emailSubject      the email subject
+	 * @param emailBodyMessage  the email body
+	 * @param sourceEmail       the sender's email
+	 * @param destinationEmails comma-separated recipient emails
+	 */
+	public static void sendEmail(final SesClient sesClient, String emailSubject, String emailBodyMessage,
 			String sourceEmail, String destinationEmails) {
-		Destination destination = new Destination();
+		Destination destination = Destination.builder()
+				.toAddresses(destinationEmails.split(","))
+				.build();
 
-        List<String> addToList = new ArrayList<>();
-		String[] destinationEmailArray = destinationEmails.split(",",-1);
-		for(int i=0;i<destinationEmailArray.length;i++){
-			addToList.add(destinationEmailArray[i]);
-		}
-        destination.setToAddresses(addToList);
-        
-        Message message = new Message();
-        
-		Content contentSubject = new Content(emailSubject);
-        message.setSubject(contentSubject);
-        Body body = new Body();        
-		Content contentBody = new Content(emailBodyMessage);
-        body.setText(contentBody);
-        message.setBody(body);
-        
-		SendEmailRequest ser = new SendEmailRequest(sourceEmail,destination, message);
-        log.info("{}", ser);
-        try {
-			sesClient.sendEmail(ser);
-		} catch (Exception e1) {
-			log.error(e1.getMessage());
+		Content contentSubject = Content.builder().data(emailSubject).build();
+		Content contentBody = Content.builder().data(emailBodyMessage).build();
+		Body body = Body.builder().text(contentBody).build();
+		Message message = Message.builder().subject(contentSubject).body(body).build();
+
+		SendEmailRequest ser = SendEmailRequest.builder()
+				.source(sourceEmail)
+				.destination(destination)
+				.message(message)
+				.build();
+		log.info("{}", ser);
+		try {
+			SendEmailResponse response = sesClient.sendEmail(ser);
+			log.info("SES sendEmail response: {}", response.messageId());
+		} catch (SesException e1) {
+			log.error("SES sendEmail exception: {}", e1.awsErrorDetails().errorMessage());
 		}
 	}
 
-	public void uploadToS3Bucket(File file, String fileName, AmazonS3 s3Client) {
+	/**
+	 * Uploads a file to the configured S3 bucket with retry logic.
+	 *
+	 * @param file     the file to upload
+	 * @param fileName the name to use in S3
+	 * @param s3Client the AmazonS3 client
+	 */
+	public void uploadToS3Bucket(File file, String fileName, S3Client s3Client) {
 		if (!file.exists()) {
 			log.error("File not found: {}", file.getAbsolutePath());
 			throw new RuntimeException("File not found: " + file.getAbsolutePath());
 		}
-		
-		PutObjectRequest request = new PutObjectRequest(bucketName, fileName, file);
+
+		PutObjectRequest request = PutObjectRequest.builder()
+				.bucket(bucketName)
+				.key(fileName)
+				.build();
 
 		// Retry logic for connection issues
 		int maxRetries = 3;
 		for (int i = 0; i < maxRetries; i++) {
 			try {
-				s3Client.putObject(request);
-				System.out.println("File uploaded to S3: s3://" + bucketName + "/" + fileName);
+				s3Client.putObject(request, file.toPath());
+				log.info("File uploaded to S3: s3://{}/{}", bucketName, fileName);
 				return;
-			} catch (Exception e) {
+			} catch (S3Exception e) {
 				if (i == maxRetries - 1) {
 					throw e;
 				}
-				System.out.println("S3 upload attempt " + (i + 1) + " failed, retrying...");
+				log.warn("S3 upload attempt {} failed, retrying...", i + 1);
 				try {
 					Thread.sleep(2000);
 				} catch (InterruptedException ie) {
@@ -168,6 +187,5 @@ public class AWSUtil {
 				}
 			}
 		}
-
 	}
 }

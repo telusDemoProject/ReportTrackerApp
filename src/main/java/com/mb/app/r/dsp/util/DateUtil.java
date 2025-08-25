@@ -1,11 +1,10 @@
 package com.mb.app.r.dsp.util;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.TimeZone;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,14 +32,17 @@ public class DateUtil {
      * @return String formatted date
      * 
      */
+    /**
+     * Gets the previous day's date in the given timezone.
+     *
+     * @param timezone the timezone ID
+     * @return formatted date string
+     */
     public static String getPreviousDate(String timezone) {
-        Date date;
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(timezone));
-        calendar.add(Calendar.DAY_OF_YEAR, -1);
-        date = calendar.getTime();
-        return dateFormat.format(date);
+        ZoneId zoneId = ZoneId.of(timezone);
+        LocalDate previousDate = LocalDate.now(zoneId).minusDays(1);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        return previousDate.format(formatter);
     }
     
     /**
@@ -54,13 +56,18 @@ public class DateUtil {
      * @return String formatted date
      * 
      */
-    public static String getStartDate(String endDate, int noOfDaysBack) throws java.text.ParseException {
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        DateFormat df = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        Date myDate = df.parse(endDate.trim());
-        c.setTime(myDate);
-        c.add(Calendar.DATE, -(noOfDaysBack - 1));
-        return df.format(new Date(c.getTimeInMillis()));
+    /**
+     * Gets the start date by subtracting days from the end date.
+     *
+     * @param endDate      the end date string
+     * @param noOfDaysBack number of days to subtract
+     * @return formatted start date string
+     */
+    public static String getStartDate(String endDate, int noOfDaysBack) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        LocalDate end = LocalDate.parse(endDate.trim(), formatter);
+        LocalDate start = end.minusDays(noOfDaysBack - 1);
+        return start.format(formatter);
     }
 
     /**
@@ -72,14 +79,19 @@ public class DateUtil {
 	 * @return String formatted date
 	 * 
 	 */
-	public static String getEndDate(String startDate, int noOfDaysNext) throws java.text.ParseException {
-		Calendar c = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-		DateFormat df = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-		Date myDate = df.parse(startDate.trim());
-		c.setTime(myDate);
-		c.add(Calendar.DATE, noOfDaysNext);
-		return df.format(new Date(c.getTimeInMillis()));
-	}
+    /**
+     * Gets the end date by adding days to the start date.
+     *
+     * @param startDate     the start date string
+     * @param noOfDaysNext  number of days to add
+     * @return formatted end date string
+     */
+    public static String getEndDate(String startDate, int noOfDaysNext) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        LocalDate start = LocalDate.parse(startDate.trim(), formatter);
+        LocalDate end = start.plusDays(noOfDaysNext);
+        return end.format(formatter);
+    }
     
     /**
      * Method is used to check if date is valid or not
@@ -93,23 +105,25 @@ public class DateUtil {
      * @throws ParseException
      * 
      */
-	public static boolean isDateValid(String sDate, String eDate) throws ParseException {
+    /**
+     * Checks if the date range is valid (not current/future, and end after start).
+     *
+     * @param sDate start date string
+     * @param eDate end date string
+     * @return true if valid, false otherwise
+     */
+    public static boolean isDateValid(String sDate, String eDate) {
         boolean isValid = true;
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        try {
-            Date dateStart = dateFormat.parse(sDate);
-            Date dateEnd = dateFormat.parse(eDate);
-            if (isFutureDate(dateStart) || isFutureDate(dateEnd) || isCurrentDate(dateStart) || isCurrentDate(dateEnd)) {
-                log.error("Date should not be current or future date");
-                isValid = false;
-            }
-            if (isAfterDay(dateStart, dateEnd)) {
-                log.error("End date should be greater than start date");
-                isValid = false;
-            }
-        } catch (ParseException e) {
-            log.error("Error while validating date! " + e);
-            throw e;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        LocalDate dateStart = LocalDate.parse(sDate, formatter);
+        LocalDate dateEnd = LocalDate.parse(eDate, formatter);
+        if (isFutureDate(dateStart) || isFutureDate(dateEnd) || isCurrentDate(dateStart) || isCurrentDate(dateEnd)) {
+            log.error("Date should not be current or future date");
+            isValid = false;
+        }
+        if (dateEnd.isBefore(dateStart)) {
+            log.error("End date should be greater than start date");
+            isValid = false;
         }
         return isValid;
     }
@@ -124,21 +138,14 @@ public class DateUtil {
      *         date
      * 
      */
-    public static boolean isFutureDate(Date date) {
-        Date currentDate = new Date();
-        Calendar calDate = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        calDate.setTime(date);
-        Calendar calCurrent = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        calCurrent.setTime(currentDate);
-        if (calDate.get(Calendar.ERA) < calCurrent.get(Calendar.ERA))
-            return false;
-        if (calDate.get(Calendar.ERA) > calCurrent.get(Calendar.ERA))
-            return true;
-        if (calDate.get(Calendar.YEAR) < calCurrent.get(Calendar.YEAR))
-            return false;
-        if (calDate.get(Calendar.YEAR) > calCurrent.get(Calendar.YEAR))
-            return true;
-        return calDate.get(Calendar.DAY_OF_YEAR) > calCurrent.get(Calendar.DAY_OF_YEAR);
+    /**
+     * Checks if the given date is in the future.
+     *
+     * @param date the date to check
+     * @return true if future date, false otherwise
+     */
+    public static boolean isFutureDate(LocalDate date) {
+        return date.isAfter(LocalDate.now());
     }
 
     /**
@@ -151,21 +158,14 @@ public class DateUtil {
      *         date
      * 
      */
-    public static boolean isCurrentDate(Date date) {
-        Date currentDate = new Date();
-        Calendar cal1 = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        cal1.setTime(date);
-        Calendar cal2 = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        cal2.setTime(currentDate);
-        if (cal1.get(Calendar.ERA) < cal2.get(Calendar.ERA))
-            return false;
-        if (cal1.get(Calendar.ERA) > cal2.get(Calendar.ERA))
-            return true;
-        if (cal1.get(Calendar.YEAR) < cal2.get(Calendar.YEAR))
-            return false;
-        if (cal1.get(Calendar.YEAR) > cal2.get(Calendar.YEAR))
-            return true;
-        return cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
+    /**
+     * Checks if the given date is today.
+     *
+     * @param date the date to check
+     * @return true if current date, false otherwise
+     */
+    public static boolean isCurrentDate(LocalDate date) {
+        return date.isEqual(LocalDate.now());
     }
     
     /**
@@ -178,14 +178,18 @@ public class DateUtil {
      * @return String date
      * 
      */
-    public static String getNDaysBeforeGivenDate(String currentDateString, int days) throws ParseException {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        String startDate = "";
-        Date date;
-        long millisInDay = 1000 * 60 * 60 * 24l;
-        date = dateFormat.parse(currentDateString);
-        startDate = dateFormat.format(date.getTime() - millisInDay * days);
-        return startDate;
+    /**
+     * Gets the date N days before the given date.
+     *
+     * @param currentDateString the current date string
+     * @param days              number of days before
+     * @return formatted date string
+     */
+    public static String getNDaysBeforeGivenDate(String currentDateString, int days) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        LocalDate date = LocalDate.parse(currentDateString, formatter);
+        LocalDate result = date.minusDays(days);
+        return result.format(formatter);
     }
     
     /**
@@ -198,14 +202,18 @@ public class DateUtil {
      * @return String date
      * 
      */
-    public static String getNDaysAfterGivenDate(String currentDateString, int days) throws ParseException {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        String startDate = "";
-        Date date;
-        long millisInDay = 1000 * 60 * 60 * 24l;
-        date = dateFormat.parse(currentDateString);
-        startDate = dateFormat.format(date.getTime() + millisInDay * days);
-        return startDate;
+    /**
+     * Gets the date N days after the given date.
+     *
+     * @param currentDateString the current date string
+     * @param days              number of days after
+     * @return formatted date string
+     */
+    public static String getNDaysAfterGivenDate(String currentDateString, int days) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        LocalDate date = LocalDate.parse(currentDateString, formatter);
+        LocalDate result = date.plusDays(days);
+        return result.format(formatter);
     }
     
     /**
@@ -219,16 +227,18 @@ public class DateUtil {
      * @return String formatted date
      * 
      */
-    public static int daysBetweenTwoDates(String sDate, String endDate) throws ParseException {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(sdf.parse(sDate));
-        long startDateMS = cal.getTimeInMillis();
-        cal.setTime(sdf.parse(endDate));
-        long endDateMS = cal.getTimeInMillis();
-        long diff = endDateMS - startDateMS;
-        int numOfDays = (int) (diff / (1000 * 60 * 60 * 24));
-        return numOfDays;
+    /**
+     * Gets the number of days between two dates.
+     *
+     * @param sDate    start date string
+     * @param endDate  end date string
+     * @return number of days between
+     */
+    public static int daysBetweenTwoDates(String sDate, String endDate) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate start = LocalDate.parse(sDate, formatter);
+        LocalDate end = LocalDate.parse(endDate, formatter);
+        return (int) ChronoUnit.DAYS.between(start, end);
     }
     
     /**
@@ -243,16 +253,15 @@ public class DateUtil {
      *         date is greater than end date
      * 
      */
-    public static boolean isAfterDay(Date date1, Date date2) {
-        Calendar cal1 = Calendar.getInstance();
-        cal1.setTime(date1);
-        Calendar cal2 = Calendar.getInstance();
-        cal2.setTime(date2);
-        if (cal1.get(Calendar.YEAR) < cal2.get(Calendar.YEAR))
-            return false;
-        if (cal1.get(Calendar.YEAR) > cal2.get(Calendar.YEAR))
-            return true;
-        return cal1.get(Calendar.DAY_OF_YEAR) > cal2.get(Calendar.DAY_OF_YEAR);
+    /**
+     * Checks if date1 is after date2.
+     *
+     * @param date1 first date
+     * @param date2 second date
+     * @return true if date1 is after date2, false otherwise
+     */
+    public static boolean isAfterDay(LocalDate date1, LocalDate date2) {
+        return date1.isAfter(date2);
     }
     
     /**
@@ -263,13 +272,18 @@ public class DateUtil {
      * @return String formatted date
      * 
      */
+    /**
+     * Gets the start date of the previous month in the given timezone.
+     *
+     * @param timezone the timezone ID
+     * @return formatted date string
+     */
     public static String getStartDateOfPreviousMonth(String timezone) {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        cal.set(Calendar.DATE, 1);
-        return dateFormat.format(cal.getTime());
+        ZoneId zoneId = ZoneId.of(timezone);
+        LocalDate now = LocalDate.now(zoneId);
+        LocalDate firstDayPrevMonth = now.minusMonths(1).withDayOfMonth(1);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        return firstDayPrevMonth.format(formatter);
     }
     
     /**
@@ -280,12 +294,17 @@ public class DateUtil {
      * @return String formatted date
      * 
      */
+    /**
+     * Gets the last date of the previous month in the given timezone.
+     *
+     * @param timezone the timezone ID
+     * @return formatted date string
+     */
     public static String getLastDateOfPreviousMonth(String timezone) {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
-        return dateFormat.format(cal.getTime());
+        ZoneId zoneId = ZoneId.of(timezone);
+        LocalDate now = LocalDate.now(zoneId);
+        LocalDate lastDayPrevMonth = now.minusMonths(1).withDayOfMonth(now.minusMonths(1).lengthOfMonth());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(ApplicationConstant.DATE_FORMAT);
+        return lastDayPrevMonth.format(formatter);
     }
 }

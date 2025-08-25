@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test.serviceImpl;
 
-import static org.junit.Assert.assertEquals;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -13,6 +13,8 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 import com.mb.app.r.dsp.service.HttpService;
 
 /**
@@ -26,6 +28,10 @@ public class HttpServiceTest extends BaseTest {
     private HttpService httpService;
     @MockBean(name = "restTemplate")
     private RestTemplate restTemplate;
+    @MockBean
+    private S3Client s3Client;
+    @MockBean
+    private SesClient sesClient;
 
     /**
      * 

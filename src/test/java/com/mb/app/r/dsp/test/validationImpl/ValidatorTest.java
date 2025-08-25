@@ -1,8 +1,12 @@
+
+
 package com.mb.app.r.dsp.test.validationImpl;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.time.format.DateTimeParseException;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import com.mb.app.r.dsp.beans.RequestData;
@@ -10,9 +14,21 @@ import com.mb.app.r.dsp.constant.ApplicationConstant;
 import com.mb.app.r.dsp.test.serviceImpl.BaseTest;
 import com.mb.app.r.dsp.util.DateUtil;
 import com.mb.app.r.dsp.validation.ValidatorService;
+import software.amazon.awssdk.services.ses.SesClient;
+import software.amazon.awssdk.services.s3.S3Client;
+
+
+
+
 
 
 public class ValidatorTest extends BaseTest {
+
+    @MockBean
+    private SesClient sesClient;
+
+    @MockBean
+    private S3Client s3Client;
 
     @MockBean
     private DateUtil dateUtil;
@@ -52,12 +68,12 @@ public class ValidatorTest extends BaseTest {
      * 
      */
     @Test
-    public void testValidateDailyDateParseException() throws java.text.ParseException {
+    public void testValidateDailyDateParseException() {
         final String date = "22018sdg";
         RequestData requestData = new RequestData();
         requestData.setEndDate(date);
         requestData.setStartDate(date);
-        validatorService.validateDailyDate(requestData);
+        assertThrows(DateTimeParseException.class, () -> validatorService.validateDailyDate(requestData));
     }
     
     /**
@@ -142,7 +158,7 @@ public class ValidatorTest extends BaseTest {
     public void testInvalidateDeeperParam() {
         final String paramType="GEOO";
         RequestData requestData = new RequestData();
-        requestData.setFileType(paramType);
+        requestData.setParamType(paramType);
         boolean isValidDate = validatorService.validateDeeperParam(requestData);
         assertFalse(isValidDate);
     }

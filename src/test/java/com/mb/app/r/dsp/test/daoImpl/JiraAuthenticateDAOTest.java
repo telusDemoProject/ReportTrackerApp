@@ -3,7 +3,7 @@ package com.mb.app.r.dsp.test.daoImpl;
 import java.io.IOException;
 
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -15,6 +15,8 @@ import com.mb.app.r.dsp.dao.JiraAuthenticateDAO;
 import com.mb.app.r.dsp.service.HttpService;
 import com.mb.app.r.dsp.test.serviceImpl.BaseTest;
 import com.mb.app.r.dsp.util.FileUtil;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 
 /**
  * The test class is responsible to test JiraAuthenticateDAO method
@@ -23,6 +25,11 @@ import com.mb.app.r.dsp.util.FileUtil;
  * @author jsharma
  */
 public class JiraAuthenticateDAOTest extends BaseTest{
+    @MockBean
+    private S3Client s3Client;
+    
+    @MockBean
+    private SesClient sesClient;
     
     @MockBean
     HttpService httpService;

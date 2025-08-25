@@ -1,20 +1,21 @@
 package com.mb.app.r.dsp;
 
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import com.mb.app.r.dsp.dto.WeatherResponseDTO;
 import com.mb.app.r.dsp.service.WeatherReportDataService;
 import com.mb.app.r.dsp.service.WeatherService;
 import com.mb.app.r.dsp.util.CsvExporter;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.Mockito.*;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class WeatherReportConsoleTest {
 
     @Mock
@@ -29,7 +30,7 @@ public class WeatherReportConsoleTest {
     @InjectMocks
     private WeatherReportConsole weatherReportConsole;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         ReflectionTestUtils.setField(weatherReportConsole, "city", "London");
     }

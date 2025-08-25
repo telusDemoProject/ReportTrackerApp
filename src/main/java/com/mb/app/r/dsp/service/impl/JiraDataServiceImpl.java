@@ -1,8 +1,9 @@
 package com.mb.app.r.dsp.service.impl;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.io.IOException;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,27 +11,31 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mb.app.r.dsp.beans.RequestData;
+
 import com.mb.app.r.dsp.configuration.AppConfiguration;
 import com.mb.app.r.dsp.constant.ApplicationConstant;
+
 import com.mb.app.r.dsp.service.JiraDataService;
 import com.mb.app.r.dsp.service.JiraAuthenticateService;
+
 import com.mb.app.r.dsp.service.JiraReportDataService;
 import com.mb.app.r.dsp.service.JiraScheduleService;
+
 import com.mb.app.r.dsp.util.CommonUtil;
 import com.mb.app.r.dsp.util.DateUtil;
 
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Provides business logic and fetch report data functionality
- * 
+ * Provides business logic and fetch report data functionality.
  *
+ * <p>
+ * Modernized for JDK 17: uses Stream API, Optional, and improved logging.
+ * </p>
  */
-
 @Slf4j
 @Service
 public class JiraDataServiceImpl implements JiraDataService {
-
 	@Autowired
 	JiraAuthenticateService jiraAuthenticateService;
 	@Autowired
@@ -43,39 +48,55 @@ public class JiraDataServiceImpl implements JiraDataService {
 	private JiraScheduleService jiraScheduleService;
 
 	/**
-     * 
-     * Used to fetch the report data, apply business logic and place the file on FTP
-     * 
-     * @param requestData
-     * 
-     * @return void
-     * 
+     * Used to fetch the report data, apply business logic and place the file on FTP.
+     *
+     * @param requestData the request data
      */
 	@Override
 	public void getJiraIDFReportData(RequestData requestData) {
-		log.info("Jira IDF report process started: ");
+		log.info("Jira IDF report process started");
 		try {
-			String accessToken = jiraAuthenticateService.authenticate(requestData);
-			if (null != accessToken) {
+			// Load and set MarketBean before any access
+			requestData.setMarketBean(CommonUtil.loadMarketSpecification(ApplicationConstant.MARKET_FILE_LOCATION, requestData));
+			Optional<String> accessTokenOpt = Optional.ofNullable(jiraAuthenticateService.authenticate(requestData));
+			if (accessTokenOpt.isPresent()) {
+				String accessToken = accessTokenOpt.get();
 				String originalStartDate = requestData.getStartDate();
 				String originalEndDate = requestData.getEndDate();
 				requestData.setToken(accessToken);
-				requestData.setFileName(CommonUtil.getOutputFileName(requestData.getStartDate(), requestData.getEndDate(), requestData.getFileType(),
-						requestData.getParamType(), requestData.getMarketCode(), ".csv"));
-				List<Integer> scheduleIds = new ArrayList<>();
-				int daysBetweenTwoDates = DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
-				for (int i = 0; i <= daysBetweenTwoDates; i++) {
-					String startDate = DateUtil.getNDaysAfterGivenDate(requestData.getStartDate(), i == 0 ? 0 : 1);
-					String endDate = DateUtil.getNDaysAfterGivenDate(startDate, 1);
-					requestData.setStartDate(startDate);
-					requestData.setEndDate(endDate);
-					for (String partnerId : requestData.getMarketBean().getPartnerIds()) {
-						log.info("Fetching scheduleId for partner : {} & for date : {} to {}", partnerId, startDate, endDate);
-						requestData.getMarketBean().setPartnerId(partnerId);
-						int scheduleId = jiraScheduleService.getScheduleId(requestData);
-						scheduleIds.add(scheduleId);
-					}
-				}
+				requestData.setFileName(CommonUtil.getOutputFileName(
+					requestData.getStartDate(),
+					requestData.getEndDate(),
+					requestData.getFileType(),
+					requestData.getParamType(),
+					requestData.getMarketCode(),
+					".csv"
+				));
+
+				int daysBetween = DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
+				List<Integer> scheduleIds =
+					java.util.stream.IntStream.rangeClosed(0, daysBetween)
+						.mapToObj(i -> {
+							String startDate = DateUtil.getNDaysAfterGivenDate(requestData.getStartDate(), i == 0 ? 0 : 1);
+							String endDate = DateUtil.getNDaysAfterGivenDate(startDate, 1);
+							requestData.setStartDate(startDate);
+							requestData.setEndDate(endDate);
+							return requestData.getMarketBean().getPartnerIds().stream()
+								.peek(partnerId -> log.info("Fetching scheduleId for partner : {} & for date : {} to {}", partnerId, startDate, endDate))
+								.map(partnerId -> {
+									requestData.getMarketBean().setPartnerId(partnerId);
+									try {
+										return jiraScheduleService.getScheduleId(requestData);
+									} catch (IOException | java.text.ParseException ex) {
+										log.error("Error getting scheduleId for partner {}: {}", partnerId, ex.getMessage(), ex);
+										return null;
+									}
+								})
+								.collect(Collectors.toList());
+						})
+						.flatMap(List::stream)
+						.collect(Collectors.toList());
+
 				log.info("List of all generated scheduledIds: {}", scheduleIds);
 				requestData.setScheduleIds(scheduleIds);
 				boolean isCompleted = jiraReportService.getJiraIDFReportStatus(requestData);
@@ -93,10 +114,8 @@ public class JiraDataServiceImpl implements JiraDataService {
 			} else {
 				log.info("Authentication failed for market " + requestData.getMarketCode());
 			}
-		} catch (IOException | java.text.ParseException e) {
-			log.error("Error occured while fetching report data : " + e);
 		} catch (Exception e) {
-			log.error("Error occured for TRAS reports : " + e);
+			log.error("Error occurred while fetching report data: ", e);
 		}
 		log.info("Jira IDF :" + requestData.getFileType() + " report process completed successfully: ");
 	}
@@ -133,10 +152,8 @@ public class JiraDataServiceImpl implements JiraDataService {
 			} else {
 				log.info("Authentication failed for market " + requestData.getMarketCode());
 			}
-		} catch (IOException | java.text.ParseException e) {
-			log.error("Error occured while fetching report data : " + e);
 		} catch (Exception e) {
-			log.error("Error occured for TRAS reports : " + e);
+			log.error("Error occurred while fetching report data: ", e);
 		}
 		log.info("Jira IDF :" + requestData.getFileType() + " report process completed successfully: ");
 	}
@@ -188,10 +205,8 @@ public class JiraDataServiceImpl implements JiraDataService {
 			} else {
 				log.info("Authentication failed for market " + requestData.getMarketCode());
 			}
-		} catch (IOException | java.text.ParseException e) {
-			log.error("Error occured while fetching report data : " + e);
 		} catch (Exception e) {
-			log.error("Error occured for TRAS reports : " + e);
+			log.error("Error occurred while fetching report data: ", e);
 		}
 		log.info("Jira IDF :" + requestData.getFileType() + " report process completed successfully: ");
 	}
@@ -257,11 +272,8 @@ public class JiraDataServiceImpl implements JiraDataService {
 			} else {
 				log.info("Authentication failed for market " + requestData.getMarketCode());
 			}
-		} catch (IOException | java.text.ParseException e) {
-			log.error("Error occured while fetching report data : " + e);
 		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error occured for TRAS reports : " + e);
+			log.error("Error occurred while fetching report data: ", e);
 		}
 		log.info("Jira IDF :" + requestData.getFileType() + " report process completed successfully: ");
 	}

@@ -1,11 +1,11 @@
 package com.mb.app.r.dsp.test.serviceImpl;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,6 +19,8 @@ import com.mb.app.r.dsp.service.JiraScheduleService;
 import com.mb.app.r.dsp.service.impl.JiraScheduleServiceImpl;
 import com.mb.app.r.dsp.util.CommonUtil;
 import com.mb.app.r.dsp.util.FileUtil;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 
 /**
  * The test class is responsible to test
@@ -27,9 +29,12 @@ import com.mb.app.r.dsp.util.FileUtil;
  * @author altaftelus
  */
 public class JiraScheduleServiceTest extends BaseTest {
-
 	@MockBean
 	private JiraScheduleDAO jiraScheduleDAO;
+	@MockBean
+	private S3Client s3Client;
+	@MockBean
+	private SesClient sesClient;
 	@Autowired
 	private ObjectMapper objectMapper;
 	@Autowired

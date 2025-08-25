@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.mb.app.r.dsp.service.JiraAuthenticateService;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -44,7 +44,7 @@ public class JiraDataServiceTest extends BaseTest {
 	 * @throws org.json.simple.parser.ParseException
 	 */
 	@Test
-	public void testGetJiraIDFReportData() throws IOException, org.json.simple.parser.ParseException {
+	public void testGetJiraIDFReportData() throws IOException {
 		MarketBean marketBean = new MarketBean();
 		marketBean.setTimeZone("EST5EDT");
 		marketBean.setPartnerId("wsc5r0j");
@@ -70,10 +70,11 @@ public class JiraDataServiceTest extends BaseTest {
 	 * @throws org.json.simple.parser.ParseException
 	 */
 	@Test
-	public void testGetJiraDeeperReportData() throws IOException, org.json.simple.parser.ParseException {
-		MarketBean marketBean = new MarketBean();
-		marketBean.setTimeZone("America/New_York");
-		marketBean.setPartnerId("wsc5r0j");
+	public void testGetJiraDeeperReportData() throws IOException {
+	MarketBean marketBean = new MarketBean();
+	marketBean.setTimeZone("America/New_York");
+	marketBean.setPartnerId("wsc5r0j");
+	marketBean.setPartnerIds(java.util.List.of("wsc5r0j"));
 		RequestData requestData = new RequestData();
 		requestData.setMarketBean(marketBean);
 		requestData.setFileType("DEEPER");
@@ -97,7 +98,7 @@ public class JiraDataServiceTest extends BaseTest {
 	 * @throws org.json.simple.parser.ParseException
 	 */
 	@Test
-	public void testGetJiraDeeperScheduleReportData() throws IOException, org.json.simple.parser.ParseException {
+	public void testGetJiraDeeperScheduleReportData() throws IOException {
 		MarketBean marketBean = new MarketBean();
 		marketBean.setTimeZone("America/New_York");
 		marketBean.setPartnerId("wsc5r0j");

@@ -7,20 +7,23 @@ import com.mb.app.r.dsp.dao.WeatherDAO;
 import com.mb.app.r.dsp.dto.ForecastSummaryDTO;
 import com.mb.app.r.dsp.dto.WeatherResponseDTO;
 import com.mb.app.r.dsp.mapper.WeatherMapper;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@RunWith(MockitoJUnitRunner.class)
+/**
+ * Unit tests for WeatherServiceImpl using JUnit 5 and Mockito.
+ */
+@ExtendWith(MockitoExtension.class)
 public class WeatherServiceImplTest {
 
     @Mock
@@ -36,7 +39,7 @@ public class WeatherServiceImplTest {
     private JsonNode mockForecastNode;
     private JsonNode mockAqiNode;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         mockCurrentNode = objectMapper.readTree("{\"data\":[{\"temp\":25.5}]}");
@@ -45,11 +48,11 @@ public class WeatherServiceImplTest {
     }
 
     @Test
-    public void testGetWeather() {
+    void testGetWeather() {
         String city = "London";
         WeatherMetrics mockMetrics = new WeatherMetrics();
         mockMetrics.setTemperature(25.5);
-        
+
         List<ForecastSummaryDTO> mockForecasts = Arrays.asList(new ForecastSummaryDTO());
 
         when(weatherDAO.getCurrentWeather(city)).thenReturn(mockCurrentNode);

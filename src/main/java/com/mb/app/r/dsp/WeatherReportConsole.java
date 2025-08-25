@@ -1,5 +1,7 @@
+
 package com.mb.app.r.dsp;
 
+import org.springframework.boot.WebApplicationType;
 import com.mb.app.r.dsp.dto.WeatherResponseDTO;
 import com.mb.app.r.dsp.service.WeatherReportDataService;
 import com.mb.app.r.dsp.service.WeatherService;
@@ -40,7 +42,7 @@ public class WeatherReportConsole {
     private CsvExporter csvExporter;
 
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = new SpringApplicationBuilder(WeatherReportConsole.class).web(false).run(args);
+    ConfigurableApplicationContext context = new SpringApplicationBuilder(WeatherReportConsole.class).web(WebApplicationType.NONE).run(args);
         log.info("Weather report process has started.");
         WeatherReportConsole weatherReport = context.getBean(WeatherReportConsole.class);
         weatherReport.run();

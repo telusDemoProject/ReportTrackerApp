@@ -1,3 +1,4 @@
+
 package com.mb.app.r.dsp.service.impl;
 
 import java.nio.charset.Charset;
@@ -21,6 +22,7 @@ import org.springframework.web.client.RestTemplate;
 import com.mb.app.r.dsp.configuration.AppConfiguration;
 import com.mb.app.r.dsp.service.HttpService;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 /**
  * Provides implementation of {@link com.mb.app.r.dsp.service.HttpService}
  * for Http Services functionality
@@ -90,9 +92,10 @@ public class HttpServiceImpl implements HttpService {
         try {
         	log.info(url.contains("?")?url.substring(0,url.indexOf("?")):url);
         	log.info(url.equals(appConfiguration.getAuthURL())?"":httpEntity.getBody().toString());
-            HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
-            factory.setReadTimeout(appConfiguration.getMaxResponseWaitTime()); // setting timeout as read timeout
-            factory.setConnectTimeout(appConfiguration.getMaxResponseWaitTime());
+		int timeout = appConfiguration.getMaxResponseWaitTime().intValue();
+		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+		factory.setReadTimeout(timeout);
+		factory.setConnectTimeout(timeout);
             restTemplate.setRequestFactory(factory);
             restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(Charset.forName("UTF-8")));
             responseEntity = restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);
@@ -113,9 +116,10 @@ public class HttpServiceImpl implements HttpService {
         try {
         	log.info(url.contains("?")?url.substring(0,url.indexOf("?")):url);
         	log.info(url.equals(appConfiguration.getAuthURL())?"":httpEntity.getBody().toString());
-            HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
-            factory.setReadTimeout(appConfiguration.getMaxResponseWaitTime()); // setting timeout as read timeout
-            factory.setConnectTimeout(appConfiguration.getMaxResponseWaitTime());
+		int timeout = appConfiguration.getMaxResponseWaitTime().intValue();
+		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+		factory.setReadTimeout(timeout);
+		factory.setConnectTimeout(timeout);
             restTemplate.setRequestFactory(factory);
             restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(Charset.forName("UTF-8")));
             responseEntity = restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);

@@ -1,48 +1,21 @@
+
 package com.mb.app.r.dsp.dto;
 
-
-
 import com.mb.app.r.dsp.beans.WeatherMetrics;
-
+import lombok.Data;
 import java.util.List;
 
+/**
+ * DTO representing a weather report response.
+ */
+@Data
 public class WeatherResponseDTO {
+    /** The city for which the weather report is generated. */
     private String city;
+    /** The date of the weather report (yyyy-MM-dd). */
     private String date;
+    /** The current weather metrics. */
     private WeatherMetrics current;
+    /** The forecast summary for upcoming days. */
     private List<ForecastSummaryDTO> forecast;
-
-    // Getters and Setters
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getDate() {
-        return date;
-    }
-
-    public void setDate(String date) {
-        this.date = date;
-    }
-
-    public WeatherMetrics getCurrent() {
-        return current;
-    }
-
-    public void setCurrent(WeatherMetrics current) {
-        this.current = current;
-    }
-
-    public List<ForecastSummaryDTO> getForecast() {
-        return forecast;
-    }
-
-    public void setForecast(List<ForecastSummaryDTO> forecast) {
-        this.forecast = forecast;
-    }
 }

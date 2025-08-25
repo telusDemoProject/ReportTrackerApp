@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test.util;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
@@ -11,13 +11,14 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
+import java.time.LocalDate;
 import org.apache.commons.lang3.time.DateUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import com.mb.app.r.dsp.constant.ApplicationConstant;
 import com.mb.app.r.dsp.test.serviceImpl.BaseTest;
 import com.mb.app.r.dsp.util.DateUtil;
 
-public class DateUtilTest extends BaseTest {
+public class DateUtilTest {
 
     /**
      * Test private constructors.
@@ -119,8 +120,9 @@ public class DateUtilTest extends BaseTest {
      */
     @Test
     public void testIsCurrentDate() throws ParseException {
-        Date date = new Date();
-        assertTrue(DateUtil.isCurrentDate(date) == true);
+    Date date = new Date();
+    LocalDate localDate = date.toInstant().atZone(TimeZone.getDefault().toZoneId()).toLocalDate();
+    assertTrue(DateUtil.isCurrentDate(localDate));
     }
     
     /**
@@ -139,7 +141,8 @@ public class DateUtilTest extends BaseTest {
         c.setTime(date); 
         c.add(Calendar.YEAR, 1);
         date = c.getTime();
-        assertTrue(DateUtil.isCurrentDate(date) == true);
+        LocalDate localDate = date.toInstant().atZone(TimeZone.getDefault().toZoneId()).toLocalDate();
+        assertFalse(DateUtil.isCurrentDate(localDate));
     }
     
     /**
@@ -153,12 +156,13 @@ public class DateUtilTest extends BaseTest {
      */
     @Test
     public void testIsCurrentDateYearLess() throws ParseException {
-        Date date = new Date();
-        Calendar c = Calendar.getInstance(); 
-        c.setTime(date); 
-        c.add(Calendar.YEAR, -1);
-        date = c.getTime();
-        assertTrue(DateUtil.isCurrentDate(date) == false);
+    Date date = new Date();
+    Calendar c = Calendar.getInstance(); 
+    c.setTime(date); 
+    c.add(Calendar.YEAR, -1);
+    date = c.getTime();
+    LocalDate localDate = date.toInstant().atZone(TimeZone.getDefault().toZoneId()).toLocalDate();
+    assertTrue(!DateUtil.isCurrentDate(localDate));
     }
     
     /**

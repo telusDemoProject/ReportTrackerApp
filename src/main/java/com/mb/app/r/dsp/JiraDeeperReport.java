@@ -1,5 +1,7 @@
+
 package com.mb.app.r.dsp;
 
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -38,7 +40,7 @@ public class JiraDeeperReport {
      *            the arguments
      */
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraDeeperReport.class).web(false).run(args);
+    ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraDeeperReport.class).web(WebApplicationType.NONE).run(args);
         JiraDeeperReport jiraIDF1Console = new JiraDeeperReport();
         jiraIDF1Console.run(context, args);
         System.exit(0);

@@ -10,10 +10,16 @@ import com.mb.app.r.dsp.service.WeatherService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Service implementation for weather data aggregation and transformation.
+ * <p>
+ * Modernized for JDK 17: uses java.time API and improved code style.
+ * </p>
+ */
 @Service
 public class WeatherServiceImpl implements WeatherService {
 
@@ -22,6 +28,12 @@ public class WeatherServiceImpl implements WeatherService {
     @Autowired
     private WeatherMapper mapper;
 
+    /**
+     * Gets the weather report for a city.
+     *
+     * @param city the city name
+     * @return the weather response DTO
+     */
     @Override
     public WeatherResponseDTO getWeather(String city) {
         JsonNode current = weatherDAO.getCurrentWeather(city);
@@ -33,8 +45,8 @@ public class WeatherServiceImpl implements WeatherService {
 
         WeatherResponseDTO response = new WeatherResponseDTO();
         response.setCity(city);
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        response.setDate(dateFormat.format(new Date()));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        response.setDate(LocalDate.now().format(formatter));
         response.setCurrent(metrics);
         response.setForecast(forecasts);
 

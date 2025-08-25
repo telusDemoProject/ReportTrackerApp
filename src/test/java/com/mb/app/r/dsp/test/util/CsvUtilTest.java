@@ -1,6 +1,6 @@
 package com.mb.app.r.dsp.test.util;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.lang.reflect.Constructor;
@@ -9,7 +9,7 @@ import java.lang.reflect.Modifier;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.mb.app.r.dsp.beans.RequestData;
@@ -54,13 +54,14 @@ public class CsvUtilTest {
      */
     @Test
     public void testmergeFiles() throws IOException {
-	Set<String> fileList = new HashSet();
-	fileList.add("src/test/resources/SampleReport.csv");
-	final String outPutFileLocation = "src/test/resources/sample.csv";
-	RequestData request = new RequestData();
-	request.setFileName(outPutFileLocation);
-	request.setFileType("GEO");
-	CSVUtil.mergeFiles(fileList, request);
+    Set<String> fileList = new HashSet<>();
+        fileList.add("src/test/resources/SampleReport.csv");
+        final String outPutFileLocation = "src/test/resources/sample.csv";
+        RequestData request = new RequestData();
+        request.setFileName(outPutFileLocation);
+        request.setFileType("GEO");
+    String headersFileLocation = "files/headersmapping.json";
+        CSVUtil.mergeFiles(fileList, request, headersFileLocation);
     }
     
     /**
@@ -73,12 +74,13 @@ public class CsvUtilTest {
      */
     @Test
     public void testmergeFilesNoOutPutFile() throws IOException {
-	Set<String> fileList = new HashSet();
-	fileList.add("src/test/resources/SampleReport.csv");
-	final String outPutFileLocation = "src/test/resources/samplee.csv";
-	RequestData request = new RequestData();
-	request.setFileName(outPutFileLocation);
-	request.setFileType("GEO");
-	CSVUtil.mergeFiles(fileList, request);
+    Set<String> fileList = new HashSet<>();
+        fileList.add("src/test/resources/SampleReport.csv");
+        final String outPutFileLocation = "src/test/resources/samplee.csv";
+        RequestData request = new RequestData();
+        request.setFileName(outPutFileLocation);
+        request.setFileType("GEO");
+    String headersFileLocation = "files/headersmapping.json";
+        CSVUtil.mergeFiles(fileList, request, headersFileLocation);
     }
 }

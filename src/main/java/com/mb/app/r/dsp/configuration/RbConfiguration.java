@@ -1,6 +1,6 @@
 package com.mb.app.r.dsp.configuration;
 
-import org.apache.commons.httpclient.HttpClient;
+import java.net.http.HttpClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
@@ -47,12 +47,12 @@ public class RbConfiguration {
     }
 
     /**
-     * Initialize the HttpClient object
-     * 
-     * @return a Fresh object of type HttpClient
+     * Initialize the JDK 17 HttpClient object.
+     *
+     * @return a singleton HttpClient
      */
     @Bean
     public HttpClient getHttpClient() {
-        return new HttpClient();
+        return HttpClient.newBuilder().build();
     }
 }

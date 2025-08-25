@@ -9,8 +9,19 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Mapper for converting JSON weather API responses to domain objects.
+ */
 @Component
 public class WeatherMapper {
+
+    /**
+     * Maps current weather and AQI JSON nodes to a WeatherMetrics object.
+     *
+     * @param currentNode the JSON node for current weather
+     * @param aqiNode the JSON node for air quality index
+     * @return the mapped WeatherMetrics object
+     */
     public WeatherMetrics toWeatherMetrics(JsonNode currentNode, JsonNode aqiNode) {
         JsonNode data = currentNode.get("data").get(0);
         JsonNode aqi = aqiNode.get("data").get(0);
@@ -24,8 +35,14 @@ public class WeatherMapper {
         return metrics;
     }
 
+    /**
+     * Maps a forecast JSON node to a list of ForecastSummaryDTO objects.
+     *
+     * @param forecastNode the JSON node for forecast data
+     * @return a list of forecast summary DTOs
+     */
     public List<ForecastSummaryDTO> toForecastList(JsonNode forecastNode) {
-        List<ForecastSummaryDTO> list = new ArrayList<ForecastSummaryDTO>();
+        List<ForecastSummaryDTO> list = new ArrayList<>();
         for (JsonNode node : forecastNode.get("data")) {
             ForecastSummaryDTO dto = new ForecastSummaryDTO();
             dto.setDate(node.get("datetime").asText());

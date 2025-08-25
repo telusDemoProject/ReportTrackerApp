@@ -2,6 +2,9 @@ package com.mb.app.r.dsp.service.impl;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.File;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -13,23 +16,18 @@ import java.util.Set;
 
 import lombok.extern.slf4j.Slf4j;
 
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.lang3.StringUtils;
-import org.json.simple.parser.ParseException;
+// Removed org.json.simple.parser.ParseException for JDK 17 migration
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.amazonaws.regions.Regions;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mb.app.r.dsp.beans.RequestData;
 import com.mb.app.r.dsp.beans.ReportDataResponse;
 import com.mb.app.r.dsp.beans.ReportDelivery;
 import com.mb.app.r.dsp.beans.ReportScheduleResponse;
 import com.mb.app.r.dsp.beans.ReportStatusParam;
-import com.mb.app.r.dsp.beans.RequestData;
 import com.mb.app.r.dsp.beans.Result;
 import com.mb.app.r.dsp.configuration.AppConfiguration;
 import com.mb.app.r.dsp.constant.ApplicationConstant;
@@ -40,16 +38,22 @@ import com.mb.app.r.dsp.util.CommonUtil;
 import com.mb.app.r.dsp.util.FileUtil;
 import com.mb.app.r.dsp.util.AWSUtil;
 
-/**
- * Provides business logic and fetch report data functionality
- * 
- * @author jsharma
- *
- */
 
+
+/**
+ * Provides business logic and fetch report data functionality.
+ * <p>
+ * Modernized for JDK 17: uses AWS SDK v2, generics, try-with-resources, and improved logging.
+/**
+ * Provides business logic and fetch report data functionality.
+ * <p>
+ * Modernized for JDK 17: uses AWS SDK v2, generics, try-with-resources, and improved logging.
+ * </p>
+ */
 @Slf4j
 @Service
 public class JiraReportDataServiceImpl implements JiraReportDataService {
+
 
 	@Autowired
 	JiraReportDAO jiraReportDAO;
@@ -59,8 +63,17 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 
 	@Autowired
 	AppConfiguration appConfiguration;
+
 	@Autowired
 	AWSUtil awsUtil;
+
+	@Autowired
+	private SesClient sesClient;
+
+	// Inject AWS SDK v2 clients
+	@Autowired
+	private S3Client s3Client;
+
 
 	@Override
 	public boolean getJiraIDFReportStatus(RequestData requestData) {
@@ -257,7 +270,7 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 				uploadReport(requestData);
 				return true;
 			}
-		} catch (IOException | ParseException e) {
+		} catch (IOException e) {
 			log.error("Error occured while fetching report data " + e);
 			return false;
 		}
@@ -289,14 +302,13 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 	 * 
 	 * @param requestData Object of {@link com.mb.app.r.dsp.beans.RequestData}
 	 * @return boolean
-	 * @throws ParseException
 	 * 
 	 */
-	private boolean uploadReport(RequestData requestData) throws IOException, ParseException {
 
+
+	private boolean uploadReport(RequestData requestData) throws IOException {
 		log.info("Starting to modify and upload the report to S3");
 		Map<String, String> map = System.getenv();
-
 		appConfiguration.setS3Bucket(map.get("S3_BUCKET"));
 		appConfiguration.setEmailErrorSubject(map.get("emailErrorSubject"));
 		appConfiguration.setEmailSuccessSubject(map.get("emailSuccessSubject"));
@@ -304,25 +316,16 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 		appConfiguration.setEmailTo(map.get("emailTo"));
 		log.info("S3 bucket : {}", appConfiguration.getS3Bucket());
 
-		Regions sesRegion = Regions.US_EAST_2;
-		final AmazonSimpleEmailService sesClient = AWSUtil.getSESClient(sesRegion);
-
-		StringBuilder errorMs = new StringBuilder();
-		StringBuilder successMs = new StringBuilder();
-		errorMs.append(appConfiguration.getEmailErrorSubject().trim());
-		successMs.append(appConfiguration.getEmailSuccessSubject().trim());
-		final String mailErrorMsg = appConfiguration.getEmailErrorSubject().trim();
-		final String mailSuccessMsg = appConfiguration.getEmailSuccessSubject().trim();
-		final String emailFrom = appConfiguration.getEmailFrom().trim();
-		final String emailTo = appConfiguration.getEmailTo().trim();
-
-		String s3Region = String.valueOf(Regions.US_EAST_2);
-		final AmazonS3 s3Client = awsUtil.getS3Client(s3Region);
+		String mailErrorMsg = appConfiguration.getEmailErrorSubject().trim();
+		String mailSuccessMsg = appConfiguration.getEmailSuccessSubject().trim();
+		String emailFrom = appConfiguration.getEmailFrom().trim();
+		String emailTo = appConfiguration.getEmailTo().trim();
 
 		String modifiedFileName = requestData.getFileName();
-		String zipFileName = modifiedFileName + ".gz";
-		String uploadFileName = zipFileName.replace("output/", "");
-		CommonUtil.createZipFile(zipFileName, modifiedFileName);
+	String zipFileName = modifiedFileName + ".gz";
+	String uploadFileName = zipFileName.replace("output/", "");
+	CommonUtil.createZipFile(zipFileName, modifiedFileName);
+	File zipFile = new File(zipFileName);
 		StringBuilder s3filePath = new StringBuilder();
 		s3filePath.append(appConfiguration.getS3Bucket());
 		if (!requestData.getFileType().equals(ApplicationConstant.DEEPER)) {
@@ -340,23 +343,25 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 
 		log.info("Uploading {} to S3 bucket {}", uploadFileName, s3filePath.toString());
 
-		PutObjectResult putObjectResult = awsUtil.uploadToS3(zipFileName, uploadFileName, s3filePath.toString(), s3Client);
-
-		if (putObjectResult != null) {
+		// Use AWSUtil (SDK v2) for upload and email
+		boolean uploadSuccess = false;
+		try {
+			awsUtil.uploadToS3Bucket(zipFile, uploadFileName, s3Client);
+			uploadSuccess = true;
 			String successMsg = "'" + uploadFileName + "' file has been uploaded successfully to S3 at " + s3filePath;
 			log.info(successMsg);
-			AWSUtil.sendEmail(sesClient, mailSuccessMsg, successMsg, emailFrom, emailTo);
+			awsUtil.sendEmail(sesClient, mailSuccessMsg, successMsg, emailFrom, emailTo);
 			log.info("Email has sent to recipient with success msg.");
 			FileUtil.deleteFileFromOutputFolder(requestData.getFileName());
 			FileUtil.deleteFileFromOutputFolder(zipFileName);
-		} else {
-			String errorMsg = "Error occured while uploading '" + uploadFileName + "' to S3 at " + s3filePath;
-			log.error(errorMsg);
-			AWSUtil.sendEmail(sesClient, mailErrorMsg, errorMsg, emailFrom, emailTo);
+		} catch (Exception ex) {
+			String errorMsg = "Error occurred while uploading '" + uploadFileName + "' to S3 at " + s3filePath;
+			log.error(errorMsg, ex);
+			awsUtil.sendEmail(sesClient, mailErrorMsg, errorMsg, emailFrom, emailTo);
 			log.info("Email has sent to recipient with error msg!");
 		}
 		log.info("Ended modifying and uploading report to S3");
-		return putObjectResult != null;
+		return uploadSuccess;
 	}
 
 }

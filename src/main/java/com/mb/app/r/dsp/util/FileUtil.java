@@ -46,14 +46,21 @@ public class FileUtil {
      * @throws IOException
      *             the exception
      */
+    /**
+     * Reads file data from the classpath into a string.
+     *
+     * @param fileLoc the file location
+     * @return the file contents as a string
+     * @throws IOException if an I/O error occurs
+     */
     public static String fileDataToString(String fileLoc) throws IOException {
         final StringBuilder sb = new StringBuilder();
         final InputStream inputStream = loadFileFromClassPath(fileLoc);
-        String line;
+        if (inputStream == null) {
+            throw new IOException("File not found in classpath: " + fileLoc);
+        }
         try (BufferedReader br = new BufferedReader(new InputStreamReader(inputStream))) {
-            while ((line = br.readLine()) != null) {
-                sb.append(line);
-            }
+            br.lines().forEach(sb::append);
         }
         return sb.toString();
     }
@@ -95,17 +102,22 @@ public class FileUtil {
      * @return void
      * 
      */
+    /**
+     * Deletes the files placed in the output folder.
+     *
+     * @param filesList        list of file names
+     * @param modifiedFileName output file name
+     * @return true if the last file was deleted successfully, false otherwise
+     */
     public static boolean deleteFileFromOutputFolder(Set<String> filesList, String modifiedFileName) {
-        File file;
-        boolean isDeleted;
-        for (String fileName : filesList) {
-            file = new File(fileName);
-            isDeleted = file.delete();
-            log.info(file.getName() + " :: File deletion sucess is equals to " + isDeleted);
-        }
-        file = new File(modifiedFileName);
-        isDeleted = file.delete();
-        log.info(file.getName() + " :: File deletion sucess is equals to " + isDeleted);
+        filesList.stream().forEach(fileName -> {
+            File file = new File(fileName);
+            boolean isDeleted = file.delete();
+            log.info("{} :: File deletion success is equals to {}", file.getName(), isDeleted);
+        });
+        File file = new File(modifiedFileName);
+        boolean isDeleted = file.delete();
+        log.info("{} :: File deletion success is equals to {}", file.getName(), isDeleted);
         return isDeleted;
     }
 

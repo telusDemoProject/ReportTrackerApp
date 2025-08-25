@@ -1,42 +1,28 @@
+
+
+
+
+
+
+
+
+
+
 package com.mb.app.r.dsp.dto;
 
+import lombok.Data;
+
+/**
+ * DTO representing a daily weather forecast summary.
+ */
+@Data
 public class ForecastSummaryDTO {
+    /** The date of the forecast (yyyy-MM-dd). */
     private String date;
+    /** The maximum temperature for the day. */
     private double maxTemp;
+    /** The minimum temperature for the day. */
     private double minTemp;
+    /** The average humidity for the day. */
     private double avgHumidity;
-
-    // Getters and Setters
-
-    public String getDate() {
-        return date;
-    }
-
-    public void setDate(String date) {
-        this.date = date;
-    }
-
-    public double getMaxTemp() {
-        return maxTemp;
-    }
-
-    public void setMaxTemp(double maxTemp) {
-        this.maxTemp = maxTemp;
-    }
-
-    public double getMinTemp() {
-        return minTemp;
-    }
-
-    public void setMinTemp(double minTemp) {
-        this.minTemp = minTemp;
-    }
-
-    public double getAvgHumidity() {
-        return avgHumidity;
-    }
-
-    public void setAvgHumidity(double avgHumidity) {
-        this.avgHumidity = avgHumidity;
-    }
 }

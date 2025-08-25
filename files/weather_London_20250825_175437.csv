@@ -1,0 +1,7 @@
+CURRENT WEATHER
+City,Date,Temperature,Humidity,Wind Speed,Description,AQI
+London,2023-01-01,25.5,60.0,10.2,Clear sky,45.0
+
+FORECAST
+Date,Max Temperature,Min Temperature,Average Humidity
+2023-01-01,28.0,15.0,65.0

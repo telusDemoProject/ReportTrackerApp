@@ -1,12 +1,11 @@
 package com.mb.app.r.dsp.test.serviceImpl;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.json.simple.parser.ParseException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -22,6 +21,8 @@ import com.mb.app.r.dsp.service.impl.JiraReportDataServiceImpl;
 import com.mb.app.r.dsp.service.impl.JiraScheduleServiceImpl;
 import com.mb.app.r.dsp.util.CommonUtil;
 import com.mb.app.r.dsp.util.FileUtil;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 
 /**
  * The test class is responsible to test
@@ -33,6 +34,10 @@ public class JiraReportDataServiceTest extends BaseTest {
 
 	@MockBean
 	private JiraReportDAO jiraReportDAO;
+	@MockBean
+	private S3Client s3Client;
+	@MockBean
+	private SesClient sesClient;
 	@Autowired
 	private AppConfiguration appConfiguration;
 	@Autowired
@@ -47,7 +52,7 @@ public class JiraReportDataServiceTest extends BaseTest {
 	 * @throws org.json.simple.parser.ParseException
 	 */
 	@Test
-	public void testGetJiraIDFReportStatus() throws IOException, ParseException {
+	public void testGetJiraIDFReportStatus() throws IOException {
 		MarketBean marketBean = new MarketBean();
 		marketBean.setTimeZone("EST5EDT");
 		marketBean.setPartnerId("wsc5r0j");

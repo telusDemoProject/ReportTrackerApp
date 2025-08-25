@@ -1,12 +1,11 @@
 package com.mb.app.r.dsp.test.serviceImpl;
 
 import com.mb.app.r.dsp.JiraConsole;
-import org.junit.Before;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.test.context.junit4.SpringRunner;
 
 /**
  * The test class BaseTest provide common functionality for unit testing.This is
@@ -15,14 +14,13 @@ import org.springframework.test.context.junit4.SpringRunner;
  * @author gsingh5
  */
 
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = JiraConsole.class)
 @ComponentScan("com.mb.app.r")
 public abstract class BaseTest {
 
-    SpringApplicationBuilder context = new SpringApplicationBuilder(BaseTest.class).web(false);
+    SpringApplicationBuilder context = new SpringApplicationBuilder(BaseTest.class).web(WebApplicationType.NONE);
 
-    @Before
+    @BeforeEach
     public void setUp() {
 
     }

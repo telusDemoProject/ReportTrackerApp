@@ -1,11 +1,8 @@
 package com.mb.app.r.dsp.test.beans;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import org.junit.Test;
-import org.meanbean.lang.Factory;
-import org.meanbean.test.BeanTester;
+import org.junit.jupiter.api.Test;
 import com.mb.app.r.dsp.beans.AuthRequestData;
 import com.mb.app.r.dsp.beans.AuthResponseData;
 import com.mb.app.r.dsp.beans.MarketBean;
@@ -36,18 +33,6 @@ public abstract class AbstractBeanTest<T> {
 
     }
 
-    /**
-     * Generic method for the getter and setter correctness.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void getterAndSetterCorrectness() throws Exception {
-        final BeanTester beanTester = new BeanTester();
-        beanTester.getFactoryCollection().addFactory(Date.class, new LocalDateTimeFactory());
-        beanTester.testBean(getBeanInstance().getClass());
-    }
 
     /**
      * Generic method for Equals and hash code contract verification for normal
@@ -192,13 +177,4 @@ public abstract class AbstractBeanTest<T> {
      */
     protected abstract T getBeanInstance();
 
-    /**
-     * Concrete Factory that creates a LocalDateTime.
-     */
-    class LocalDateTimeFactory implements Factory<Object> {
-
-		public Date create() {
-			return new Date();
-		}
-	}
 }

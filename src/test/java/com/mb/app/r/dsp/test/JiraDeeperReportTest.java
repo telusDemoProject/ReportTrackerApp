@@ -1,6 +1,6 @@
 package com.mb.app.r.dsp.test;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -10,6 +10,8 @@ import com.mb.app.r.dsp.beans.RequestData;
 import com.mb.app.r.dsp.service.JiraDataService;
 import com.mb.app.r.dsp.test.serviceImpl.BaseTest;
 import com.mb.app.r.dsp.validation.ValidatorService;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 
 public class JiraDeeperReportTest extends BaseTest {
 
@@ -21,6 +23,12 @@ public class JiraDeeperReportTest extends BaseTest {
 
 	@MockBean
 	private ValidatorService<RequestData> validatorService;
+
+	@MockBean
+	private S3Client s3Client;
+
+	@MockBean
+	private SesClient sesClient;
 
 	/**
 	 * 

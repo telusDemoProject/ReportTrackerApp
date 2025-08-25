@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test.util;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,7 +15,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.mb.app.r.dsp.beans.RequestData;
@@ -151,7 +151,7 @@ public class CommonUtilTest {
      */
     @Test
     public void testLoadHeaders() {
-	final String fileLocation = "src/test/resources/headersmapping.json";
+    final String fileLocation = "files/headersmapping.json";
 	final String reportType = "GEO";
 	Map<String, String> headersMap = CommonUtil.loadHeaders(fileLocation, reportType);
 	assertTrue(headersMap.size() > 0);
@@ -166,10 +166,10 @@ public class CommonUtilTest {
      */
     @Test
     public void testLoadHeadersParseException() {
-	final String fileLocation = "src/test/resources/parseexception.json";
+    final String fileLocation = "src/test/resources/parseexception.json";
 	final String reportType = "GEO";
 	Map<String, String> headersMap = CommonUtil.loadHeaders(fileLocation, reportType);
-	assertNull("Headers map should be null when parse exception occurs", headersMap);
+    assertNull(headersMap, "Headers map should be null when parse exception occurs");
     }
     
 

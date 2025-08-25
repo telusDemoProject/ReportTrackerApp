@@ -3,17 +3,17 @@ package com.mb.app.r.dsp.dao.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mb.app.r.dsp.client.WeatherbitClient;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class WeatherDAOImplTest {
 
     @Mock
@@ -24,7 +24,7 @@ public class WeatherDAOImplTest {
 
     private JsonNode mockJsonNode;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         mockJsonNode = objectMapper.readTree("{\"data\":[{\"temp\":25.5}]}");

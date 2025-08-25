@@ -1,51 +1,23 @@
 package com.mb.app.r.dsp.beans;
 
+import lombok.Data;
+
+/**
+ * POJO representing weather metrics for a city.
+ * Includes temperature, humidity, wind speed, description, and AQI.
+ *
+ * @author gsingh5
+ */
+@Data
 public class WeatherMetrics {
+    /** Temperature in Celsius */
     private double temperature;
+    /** Humidity percentage */
     private double humidity;
+    /** Wind speed in km/h */
     private double windSpeed;
+    /** Weather description */
     private String description;
+    /** Air Quality Index */
     private double aqi;
-
-    // Getters and Setters
-
-    public double getTemperature() {
-        return temperature;
-    }
-
-    public void setTemperature(double temperature) {
-        this.temperature = temperature;
-    }
-
-    public double getHumidity() {
-        return humidity;
-    }
-
-    public void setHumidity(double humidity) {
-        this.humidity = humidity;
-    }
-
-    public double getWindSpeed() {
-        return windSpeed;
-    }
-
-    public void setWindSpeed(double windSpeed) {
-        this.windSpeed = windSpeed;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public double getAqi() {
-        return aqi;
-    }
-
-    public void setAqi(double aqi) {
-        this.aqi = aqi;
-    }
 }

@@ -2,7 +2,7 @@ package com.mb.app.r.dsp.test.serviceImpl;
 
 import java.io.IOException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -13,6 +13,8 @@ import com.mb.app.r.dsp.beans.AuthRequestData;
 import com.mb.app.r.dsp.beans.RequestData;
 import com.mb.app.r.dsp.dao.JiraAuthenticateDAO;
 import com.mb.app.r.dsp.util.FileUtil;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.ses.SesClient;
 
 /**
  * The test class is responsible to test JiraAuthenticateService method
@@ -27,6 +29,12 @@ public class JiraAuthenticateServiceTest extends BaseTest{
     
     @MockBean
     JiraAuthenticateDAO jiraAuthenticateDAO;
+    
+    @MockBean
+    private S3Client s3Client;
+    
+    @MockBean
+    private SesClient sesClient;
     
     @Autowired
     com.mb.app.r.dsp.service.JiraAuthenticateService jiraAuthenticateService;
