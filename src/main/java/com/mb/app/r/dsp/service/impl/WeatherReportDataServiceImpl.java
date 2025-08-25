@@ -35,15 +35,12 @@ public class WeatherReportDataServiceImpl implements WeatherReportDataService {
         try {
             reportCSVFile  =  csvExporter.exportToCsv(response);
             log.info("CSV file exported: " + reportCSVFile.getName());
-        } catch (Exception e) {
-            log.error("Error exporting CSV: " + e.getMessage());
-        }
-        try {
-             String s3Key = "weather-reports/" + reportCSVFile.getName();
-             log.info("S3 Key: " + s3Key);
+            
+            String s3Key = "weather-reports/" + reportCSVFile.getName();
+            log.info("S3 Key: " + s3Key);
             uploadFileToS3(s3Key, reportCSVFile);
         } catch (Exception e) {
-            log.error("Error uploading to S3: " + e.getMessage());
+            log.error("Error exporting CSV: " + e.getMessage());
         }
     }
 

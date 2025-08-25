@@ -1,6 +1,6 @@
 package com.mb.app.r.dsp.test;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -25,8 +25,8 @@ public class JiraDeeperReportTest extends BaseTest {
 	/**
 	 * 
 	 * Method to Test the
-	 * {@link com.mb.app.r.dsp.JiraDeeperReport#run(ConfigurableApplicationContext, String, String[])}
-	 * method of {@link com.mb.app.r.dsp.JiraDeeperReport}.
+	 *
+     * method of {@link com.mb.app.r.dsp.JiraDeeperReport}.
 	 * 
 	 */
 	@Test
@@ -40,7 +40,7 @@ public class JiraDeeperReportTest extends BaseTest {
 		Mockito.when(context.getBean(ValidatorService.class)).thenReturn(validatorService);
 		Mockito.when(validatorService.validateMarket(Mockito.any(RequestData.class))).thenReturn(true);
 		Mockito.when(validatorService.validateDeeperParam(Mockito.any(RequestData.class))).thenReturn(true);
-		Mockito.doNothing().when(jiraDataService).getJiraDeeperReportData(requestData);
+		Mockito.doNothing().when(jiraDataService).getJiraScheduleReportData(Mockito.any(RequestData.class));
 		JiraDeeperReport jiraDeeperReport = new JiraDeeperReport();
 		jiraDeeperReport.run(context, args);
 	}
@@ -48,8 +48,8 @@ public class JiraDeeperReportTest extends BaseTest {
 	/**
 	 * 
 	 * Method to Test the
-	 * {@link com.mb.app.r.dsp.JiraDeeperReport#run(ConfigurableApplicationContext, String, String[])}
-	 * method of {@link com.mb.app.r.dsp.JiraDeeperReport} .
+	 *
+     * method of {@link com.mb.app.r.dsp.JiraDeeperReport} .
 	 * 
 	 * 
 	 */
@@ -64,7 +64,7 @@ public class JiraDeeperReportTest extends BaseTest {
 		Mockito.when(context.getBean(ValidatorService.class)).thenReturn(validatorService);
 		Mockito.when(validatorService.validateMarket(Mockito.any(RequestData.class))).thenReturn(true);
 		Mockito.when(validatorService.validateDeeperParam(Mockito.any(RequestData.class))).thenReturn(true);
-		Mockito.doNothing().when(jiraDataService).getJiraDeeperReportData(requestData);
+		Mockito.doNothing().when(jiraDataService).getJiraScheduleReportData(Mockito.any(RequestData.class));
 		JiraDeeperReport jiraDeeperReport = new JiraDeeperReport();
 		jiraDeeperReport.run(context, args);
 	}
@@ -72,8 +72,8 @@ public class JiraDeeperReportTest extends BaseTest {
 	/**
 	 * 
 	 * Method to Test the
-	 * {@link com.mb.app.r.dsp.JiraDeeperReport#run(ConfigurableApplicationContext, String, String[])}
-	 * method of {@link com.mb.app.r.dsp.JiraDeeperReport} .
+	 *
+     * method of {@link com.mb.app.r.dsp.JiraDeeperReport} .
 	 * 
 	 * 
 	 */
@@ -88,7 +88,7 @@ public class JiraDeeperReportTest extends BaseTest {
 		Mockito.when(context.getBean(ValidatorService.class)).thenReturn(validatorService);
 		Mockito.when(validatorService.validateMarket(Mockito.any(RequestData.class))).thenReturn(true);
 		Mockito.when(validatorService.validateDeeperParam(Mockito.any(RequestData.class))).thenReturn(true);
-		Mockito.doNothing().when(jiraDataService).getJiraDeeperReportData(requestData);
+		Mockito.doNothing().when(jiraDataService).getJiraScheduleReportData(Mockito.any(RequestData.class));
 		JiraDeeperReport jiraDeeperReport = new JiraDeeperReport();
 		jiraDeeperReport.run(context, reportType);
 	}

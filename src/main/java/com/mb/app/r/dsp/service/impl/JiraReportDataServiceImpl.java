@@ -20,10 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.amazonaws.regions.Regions;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectResponse;
+import software.amazon.awssdk.services.ses.SesClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mb.app.r.dsp.beans.ReportDataResponse;
 import com.mb.app.r.dsp.beans.ReportDelivery;
@@ -304,8 +304,8 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 		appConfiguration.setEmailTo(map.get("emailTo"));
 		log.info("S3 bucket : {}", appConfiguration.getS3Bucket());
 
-		Regions sesRegion = Regions.US_EAST_2;
-		final AmazonSimpleEmailService sesClient = AWSUtil.getSESClient(sesRegion);
+		Region sesRegion = Region.US_EAST_2;
+		final SesClient sesClient = AWSUtil.getSESClient(sesRegion);
 
 		StringBuilder errorMs = new StringBuilder();
 		StringBuilder successMs = new StringBuilder();
@@ -316,8 +316,8 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 		final String emailFrom = appConfiguration.getEmailFrom().trim();
 		final String emailTo = appConfiguration.getEmailTo().trim();
 
-		String s3Region = String.valueOf(Regions.US_EAST_2);
-		final AmazonS3 s3Client = awsUtil.getS3Client(s3Region);
+		String s3Region = Region.US_EAST_2.id();
+		final S3Client s3Client = awsUtil.getS3Client(s3Region);
 
 		String modifiedFileName = requestData.getFileName();
 		String zipFileName = modifiedFileName + ".gz";
@@ -340,7 +340,7 @@ public class JiraReportDataServiceImpl implements JiraReportDataService {
 
 		log.info("Uploading {} to S3 bucket {}", uploadFileName, s3filePath.toString());
 
-		PutObjectResult putObjectResult = awsUtil.uploadToS3(zipFileName, uploadFileName, s3filePath.toString(), s3Client);
+		PutObjectResponse putObjectResult = AWSUtil.uploadToS3(zipFileName, uploadFileName, s3filePath.toString(), s3Client);
 
 		if (putObjectResult != null) {
 			String successMsg = "'" + uploadFileName + "' file has been uploaded successfully to S3 at " + s3filePath;

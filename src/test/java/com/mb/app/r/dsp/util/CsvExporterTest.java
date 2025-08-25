@@ -3,27 +3,26 @@ package com.mb.app.r.dsp.util;
 import com.mb.app.r.dsp.beans.WeatherMetrics;
 import com.mb.app.r.dsp.dto.ForecastSummaryDTO;
 import com.mb.app.r.dsp.dto.WeatherResponseDTO;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.Rule;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class CsvExporterTest {
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @TempDir
+    File tempDir;
 
     private CsvExporter csvExporter;
     private WeatherResponseDTO weatherResponse;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         csvExporter = new CsvExporter();
         
         WeatherMetrics metrics = new WeatherMetrics();
@@ -47,7 +46,7 @@ public class CsvExporterTest {
     }
 
     @Test
-    public void testExportToCsv() throws IOException {
+    void testExportToCsv() throws IOException {
         File result = csvExporter.exportToCsv(weatherResponse);
 
         assertNotNull(result);

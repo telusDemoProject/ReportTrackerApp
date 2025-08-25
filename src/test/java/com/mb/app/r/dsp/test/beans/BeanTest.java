@@ -4,8 +4,8 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import com.mb.app.r.dsp.beans.AuthRequestData;
 import com.mb.app.r.dsp.beans.AuthResponseData;
 import com.mb.app.r.dsp.beans.MarketBean;
@@ -36,7 +36,7 @@ public class BeanTest {
      *             the exception
      */
     @Test
-    public void test() throws Exception {
+    void test() throws Exception {
 
         for (Iterator<AbstractBeanTest<?>> iterator = list.iterator(); iterator.hasNext();) {
             AbstractBeanTest<?> abstractBeanTest = (AbstractBeanTest<?>) iterator.next();
@@ -66,8 +66,8 @@ public class BeanTest {
     /**
      * Sets the up the beans in list.
      */
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         list.add(new AbstractBeanTest<MarketBean>() {
             @Override
             protected MarketBean getBeanInstance() {

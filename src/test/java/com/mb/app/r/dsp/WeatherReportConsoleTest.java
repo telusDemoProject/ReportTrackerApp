@@ -4,18 +4,18 @@ import com.mb.app.r.dsp.dto.WeatherResponseDTO;
 import com.mb.app.r.dsp.service.WeatherReportDataService;
 import com.mb.app.r.dsp.service.WeatherService;
 import com.mb.app.r.dsp.util.CsvExporter;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.Mockito.*;
 
-@RunWith(MockitoJUnitRunner.class)
-public class WeatherReportConsoleTest {
+@ExtendWith(MockitoExtension.class)
+class WeatherReportConsoleTest {
 
     @Mock
     private WeatherService weatherService;
@@ -29,13 +29,13 @@ public class WeatherReportConsoleTest {
     @InjectMocks
     private WeatherReportConsole weatherReportConsole;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         ReflectionTestUtils.setField(weatherReportConsole, "city", "London");
     }
 
     @Test
-    public void testRun() {
+    void testRun() {
         WeatherResponseDTO mockResponse = new WeatherResponseDTO();
         mockResponse.setCity("London");
 
@@ -49,7 +49,7 @@ public class WeatherReportConsoleTest {
     }
 
     @Test
-    public void testRunWithException() {
+    void testRunWithException() {
         WeatherResponseDTO mockResponse = new WeatherResponseDTO();
         mockResponse.setCity("London");
 

@@ -1,5 +1,6 @@
 package com.mb.app.r.dsp;
 
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -34,7 +35,7 @@ public class JiraConsole {
 	 * @param args the arguments
 	 */
 	public static void main(String[] args) {
-		ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraConsole.class).web(false).run(args);
+		ConfigurableApplicationContext context = new SpringApplicationBuilder(JiraConsole.class).web(WebApplicationType.NONE).run(args);
 		log.info("Jira Daily manual report process has started for partner reporting.");
 		JiraConsole jiraReport = new JiraConsole();
 

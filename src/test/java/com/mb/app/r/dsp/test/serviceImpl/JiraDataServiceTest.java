@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.mb.app.r.dsp.service.JiraAuthenticateService;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;

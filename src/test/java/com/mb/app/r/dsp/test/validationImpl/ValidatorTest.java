@@ -1,8 +1,8 @@
 package com.mb.app.r.dsp.test.validationImpl;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import com.mb.app.r.dsp.beans.RequestData;
@@ -57,7 +57,9 @@ public class ValidatorTest extends BaseTest {
         RequestData requestData = new RequestData();
         requestData.setEndDate(date);
         requestData.setStartDate(date);
-        validatorService.validateDailyDate(requestData);
+        assertThrows(java.time.format.DateTimeParseException.class, () -> {
+            validatorService.validateDailyDate(requestData);
+        });
     }
     
     /**

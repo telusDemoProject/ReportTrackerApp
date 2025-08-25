@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test.util;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,7 +15,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.mb.app.r.dsp.beans.RequestData;
@@ -41,7 +41,7 @@ public class CommonUtilTest {
      *             the invocation target exception
      */
     @Test
-    public void testPrivateConstructors() throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    void testPrivateConstructors() throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
 	final Constructor<?>[] constructors = CommonUtil.class.getDeclaredConstructors();
 	for (Constructor<?> constructor : constructors) {
 	    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
@@ -58,7 +58,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadMarketSpecification() {
+    void testLoadMarketSpecification() {
 	final String fileLocation = "src/test/resources/marketspecification.json";
 	RequestData requestData = new RequestData();
 	requestData.setMarketCode("US");
@@ -73,7 +73,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadMarketSpecificationParseException() {
+    void testLoadMarketSpecificationParseException() {
 	final String fileLocation = "src/test/resources/parseexception.json";
 	RequestData requestData = new RequestData();
 	requestData.setMarketCode("US");
@@ -91,7 +91,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadRequestParamsReportURL() {
+    void testLoadRequestParamsReportURL() {
 	final String fileLocation = "src/test/resources/requestparam-idf.json";
 	final List<String> advertiserIds = new ArrayList<>();
 	advertiserIds.add("Test-ID");
@@ -111,7 +111,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadRequestParamsReportURLParseException() {
+    void testLoadRequestParamsReportURLParseException() {
 	final String fileLocation = "src/test/resources/parseexception.json";
 	final List<String> advertiserIds = new ArrayList();
 	advertiserIds.add("Test-ID");
@@ -130,7 +130,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testGetOutputFileName() throws IOException, ParseException {
+    void testGetOutputFileName() throws IOException, ParseException {
 	final String sDate = "2018-01-01";
 	final String eDate = "2018-01-01";
 	final String marketCode = "US";
@@ -150,7 +150,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadHeaders() {
+    void testLoadHeaders() {
 	final String fileLocation = "src/test/resources/headersmapping.json";
 	final String reportType = "GEO";
 	Map<String, String> headersMap = CommonUtil.loadHeaders(fileLocation, reportType);
@@ -165,11 +165,11 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testLoadHeadersParseException() {
+    void testLoadHeadersParseException() {
 	final String fileLocation = "src/test/resources/parseexception.json";
 	final String reportType = "GEO";
 	Map<String, String> headersMap = CommonUtil.loadHeaders(fileLocation, reportType);
-	assertNull("Headers map should be null when parse exception occurs", headersMap);
+	assertNull(headersMap, "Headers map should be null when parse exception occurs");
     }
     
 
@@ -181,7 +181,7 @@ public class CommonUtilTest {
      * 
      */
     @Test
-    public void testCreateZipFile() {
+    void testCreateZipFile() {
         final String fileName = "src/test/resources/SampleReport.csv";
         final String zipFileName=fileName+".gz";
         CommonUtil.createZipFile(zipFileName, fileName);

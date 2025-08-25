@@ -63,7 +63,7 @@ public class JiraDataServiceImpl implements JiraDataService {
 				requestData.setFileName(CommonUtil.getOutputFileName(requestData.getStartDate(), requestData.getEndDate(), requestData.getFileType(),
 						requestData.getParamType(), requestData.getMarketCode(), ".csv"));
 				List<Integer> scheduleIds = new ArrayList<>();
-				int daysBetweenTwoDates = DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
+				int daysBetweenTwoDates = (int) DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
 				for (int i = 0; i <= daysBetweenTwoDates; i++) {
 					String startDate = DateUtil.getNDaysAfterGivenDate(requestData.getStartDate(), i == 0 ? 0 : 1);
 					String endDate = DateUtil.getNDaysAfterGivenDate(startDate, 1);
@@ -160,7 +160,7 @@ public class JiraDataServiceImpl implements JiraDataService {
 				requestData.setFileName(CommonUtil.getOutputFileName(requestData.getStartDate(), requestData.getEndDate(), requestData.getFileType(),
 						requestData.getParamType(), requestData.getMarketCode(), ".csv"));
 				List<Integer> scheduleIds = new ArrayList<>();
-				int daysBetweenTwoDates = DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
+				int daysBetweenTwoDates = (int) DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate());
 				for (int i = 0; i <= daysBetweenTwoDates; i++) {
 					String startDate = DateUtil.getNDaysAfterGivenDate(requestData.getStartDate(), i == 0 ? 0 : 1);
 					String endDate = DateUtil.getNDaysAfterGivenDate(startDate, 1);

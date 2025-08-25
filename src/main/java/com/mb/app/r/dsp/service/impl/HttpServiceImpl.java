@@ -1,7 +1,5 @@
 package com.mb.app.r.dsp.service.impl;
 
-import java.nio.charset.Charset;
-
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +19,23 @@ import org.springframework.web.client.RestTemplate;
 import com.mb.app.r.dsp.configuration.AppConfiguration;
 import com.mb.app.r.dsp.service.HttpService;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
+
 /**
- * Provides implementation of {@link com.mb.app.r.dsp.service.HttpService}
- * for Http Services functionality
+ * Modern HTTP service implementation using Spring RestTemplate and JDK 17 features.
+ * <p>
+ * This service provides HTTP communication capabilities with retry logic,
+ * timeout configuration, and comprehensive error handling. Uses modern
+ * Java features for improved performance and maintainability.
+ * </p>
  * 
  * @author gsingh5
- *
+ * @version 2.0
+ * @since 1.0
  */
 @Slf4j
 @Service("httpService")
@@ -38,119 +47,200 @@ public class HttpServiceImpl implements HttpService {
     private AppConfiguration appConfiguration;
 
     /**
-     * Provides a wrapper for restTemplate get method.
+     * Executes HTTP GET request with retry logic and error handling.
      *
-     * @param url
-     *            the url
-     * @return the object
+     * @param url the target URL
+     * @param headers request headers
+     * @return ResponseEntity with response data, null if all retries failed
+     * @throws IllegalArgumentException if url is null or blank
      */
     @Override
-	public Object get(String url, MultiValueMap<String, String> headers) {
-		HttpEntity<?> httpEntity = new HttpEntity<>(headers);
-		ResponseEntity<String> responseEntity = null;
-		for (int i = 1; i <= appConfiguration.getRetryCount(); i++) {
-			try {
-				log.info(url.contains("?") ? url.substring(0, url.indexOf("?")) : url);
-				responseEntity = restTemplate.exchange(url, HttpMethod.GET, httpEntity, String.class);
-				break;
-			} catch (HttpClientErrorException | HttpServerErrorException e) {
-				log.error("" + e);
-				log.error("Error Message : {}", e.getResponseBodyAsString());
-				log.debug("         " + e.getStatusCode());
-				try {
-					Thread.sleep(15000);
-				} catch (InterruptedException ie) {
-					log.error("" + ie);
-				}
-				log.info("Exception attempt no :" + i + " occured for report status operation");
-			} catch (ResourceAccessException e) {
-				log.error("" + e);
-			}
-		}
-		return responseEntity;
-	}
+    public Object get(String url, MultiValueMap<String, String> headers) {
+        validateUrl(url);
+        
+        HttpEntity<?> httpEntity = new HttpEntity<>(headers);
+        String sanitizedUrl = sanitizeUrlForLogging(url);
+        
+        return IntStream.rangeClosed(1, appConfiguration.getRetryCount())
+                .mapToObj(attempt -> executeGetWithRetry(url, httpEntity, sanitizedUrl, attempt))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .findFirst()
+                .orElse(null);
+    }
+    
+    /**
+     * Executes a single GET attempt with error handling.
+     */
+    private Optional<ResponseEntity<String>> executeGetWithRetry(String url, HttpEntity<?> httpEntity, 
+                                                                String sanitizedUrl, int attempt) {
+        try {
+            log.info("GET request to: {}", sanitizedUrl);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, httpEntity, String.class);
+            return Optional.ofNullable(response);
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            handleHttpError(e, attempt);
+            sleepBetweenRetries(Duration.ofSeconds(15));
+        } catch (ResourceAccessException e) {
+            log.error("Resource access error on attempt {}: {}", attempt, e.getMessage());
+        }
+        return Optional.empty();
+    }
 
     /**
-     * Provides a wrapper for restTemplate post method.
+     * Executes HTTP POST request with authentication token.
      *
-     * @param object
-     *            the object
-     * @param url
-     *            the url
-     * @param headers
-     * @return the object
+     * @param requestBody the request payload
+     * @param url the target URL
+     * @param token authentication token
+     * @return ResponseEntity with response data, null if request failed
+     * @throws IllegalArgumentException if url is null or blank
      */
     @Override
-	public Object post(Object object, String url, String token) {
-		HttpHeaders headers = new HttpHeaders();
-	    headers.add("ttd-auth", token);
-		headers.add("Content-Type", "application/json; charset=utf-8");
-    	HttpEntity<?> httpEntity = new HttpEntity<>(object, headers);
-        ResponseEntity<Object> responseEntity = null;
+    public Object post(Object requestBody, String url, String token) {
+        validateUrl(url);
+        
+        HttpHeaders headers = createPostHeaders(token);
+        HttpEntity<?> httpEntity = new HttpEntity<>(requestBody, headers);
+        
         try {
-        	log.info(url.contains("?")?url.substring(0,url.indexOf("?")):url);
-        	log.info(url.equals(appConfiguration.getAuthURL())?"":httpEntity.getBody().toString());
-            HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
-            factory.setReadTimeout(appConfiguration.getMaxResponseWaitTime()); // setting timeout as read timeout
-            factory.setConnectTimeout(appConfiguration.getMaxResponseWaitTime());
-            restTemplate.setRequestFactory(factory);
-            restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(Charset.forName("UTF-8")));
-            responseEntity = restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);
+            configureRestTemplate();
+            logPostRequest(url, httpEntity);
+            
+            return restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
-            log.error("" + e);
-            log.error("Error Message : {}", e.getResponseBodyAsString());
-            log.debug("         " + e.getStatusCode());
+            handleHttpError(e, 1);
+            return null;
         }
-
-        return responseEntity;
-
+    }
+    
+    /**
+     * Creates HTTP headers for POST requests.
+     */
+    private HttpHeaders createPostHeaders(String token) {
+        HttpHeaders headers = new HttpHeaders();
+        Optional.ofNullable(token)
+                .filter(t -> !t.isBlank())
+                .ifPresent(t -> headers.add("ttd-auth", t));
+        headers.add("Content-Type", "application/json; charset=utf-8");
+        return headers;
     }
 	
-	@Override
-    public Object post(Object object, String url, MultiValueMap<String, String> headers) {
-    	HttpEntity<?> httpEntity = new HttpEntity<>(object, headers);
-        ResponseEntity<Object> responseEntity = null;
+    /**
+     * Executes HTTP POST request with custom headers.
+     *
+     * @param requestBody the request payload
+     * @param url the target URL
+     * @param headers custom request headers
+     * @return ResponseEntity with response data, null if request failed
+     * @throws IllegalArgumentException if url is null or blank
+     */
+    @Override
+    public Object post(Object requestBody, String url, MultiValueMap<String, String> headers) {
+        validateUrl(url);
+        
+        HttpEntity<?> httpEntity = new HttpEntity<>(requestBody, headers);
+        
         try {
-        	log.info(url.contains("?")?url.substring(0,url.indexOf("?")):url);
-        	log.info(url.equals(appConfiguration.getAuthURL())?"":httpEntity.getBody().toString());
-            HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
-            factory.setReadTimeout(appConfiguration.getMaxResponseWaitTime()); // setting timeout as read timeout
-            factory.setConnectTimeout(appConfiguration.getMaxResponseWaitTime());
-            restTemplate.setRequestFactory(factory);
-            restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(Charset.forName("UTF-8")));
-            responseEntity = restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);
+            configureRestTemplate();
+            logPostRequest(url, httpEntity);
+            
+            return restTemplate.exchange(url, HttpMethod.POST, httpEntity, Object.class);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
-            log.error("" + e);
-            log.error("Error Message : {}", e.getResponseBodyAsString());
-            log.debug("         " + e.getStatusCode());
+            handleHttpError(e, 1);
+            return null;
         }
-
-        return responseEntity;
-
     }
 
-	/**
-	 * Provides a wrapper for restTemplate delete method.
-	 *
-	 * @param url     the url
-	 * @param headers
-	 * 
-	 * @return the object
-	 */
-	@Override
-	public Object delete(String url, MultiValueMap<String, String> headers) {
-		HttpEntity<?> httpEntity = new HttpEntity<>(headers);
-		ResponseEntity<String> responseEntity = null;
-		try {
-			log.info(url.contains("?") ? url.substring(0, url.indexOf("?")) : url);
-			responseEntity = restTemplate.exchange(url, HttpMethod.DELETE, httpEntity, String.class);
-		} catch (HttpClientErrorException | HttpServerErrorException e) {
-			log.error("" + e);
-			log.error("Error Message : {}", e.getResponseBodyAsString());
-			log.debug("         " + e.getStatusCode());
-		} catch (ResourceAccessException e) {
-			log.error("" + e);
-		}
-		return responseEntity;
-	}
+    /**
+     * Executes HTTP DELETE request with error handling.
+     *
+     * @param url the target URL
+     * @param headers request headers
+     * @return ResponseEntity with response data, null if request failed
+     * @throws IllegalArgumentException if url is null or blank
+     */
+    @Override
+    public Object delete(String url, MultiValueMap<String, String> headers) {
+        validateUrl(url);
+        
+        HttpEntity<?> httpEntity = new HttpEntity<>(headers);
+        String sanitizedUrl = sanitizeUrlForLogging(url);
+        
+        try {
+            log.info("DELETE request to: {}", sanitizedUrl);
+            return restTemplate.exchange(url, HttpMethod.DELETE, httpEntity, String.class);
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            handleHttpError(e, 1);
+        } catch (ResourceAccessException e) {
+            log.error("Resource access error for DELETE: {}", e.getMessage());
+        }
+        return null;
+    }
+    
+    /**
+     * Validates URL parameter.
+     */
+    private void validateUrl(String url) {
+        if (url == null || url.isBlank()) {
+            throw new IllegalArgumentException("URL cannot be null or blank");
+        }
+    }
+    
+    /**
+     * Sanitizes URL for logging by removing query parameters.
+     */
+    private String sanitizeUrlForLogging(String url) {
+        return url.contains("?") ? url.substring(0, url.indexOf("?")) : url;
+    }
+    
+    /**
+     * Configures RestTemplate with timeouts and message converters.
+     */
+    private void configureRestTemplate() {
+        appConfiguration.getMaxResponseWaitDuration().ifPresent(timeout -> {
+            HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
+            factory.setConnectionRequestTimeout(timeout);
+            factory.setConnectTimeout(timeout);
+            restTemplate.setRequestFactory(factory);
+        });
+        
+        restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
+    }
+    
+    /**
+     * Logs POST request details.
+     */
+    private void logPostRequest(String url, HttpEntity<?> httpEntity) {
+        String sanitizedUrl = sanitizeUrlForLogging(url);
+        log.info("POST request to: {}", sanitizedUrl);
+        
+        if (!url.equals(appConfiguration.getAuthURL()) && httpEntity.getBody() != null) {
+            log.debug("Request body: {}", httpEntity.getBody().toString());
+        }
+    }
+    
+    /**
+     * Handles HTTP errors with detailed logging.
+     */
+    private void handleHttpError(Exception e, int attempt) {
+        log.error("HTTP error on attempt {}: {}", attempt, e.getMessage());
+        if (e instanceof HttpClientErrorException || e instanceof HttpServerErrorException) {
+            var httpError = (HttpClientErrorException) e;
+            log.error("Status code: {}", httpError.getStatusCode());
+            log.error("Response body: {}", httpError.getResponseBodyAsString());
+        }
+    }
+    
+    /**
+     * Sleeps between retry attempts.
+     */
+    private void sleepBetweenRetries(Duration duration) {
+        try {
+            Thread.sleep(duration.toMillis());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("Sleep interrupted: {}", e.getMessage());
+        }
+    }
 }

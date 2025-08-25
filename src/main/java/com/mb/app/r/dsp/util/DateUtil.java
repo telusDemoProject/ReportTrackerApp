@@ -1,291 +1,348 @@
 package com.mb.app.r.dsp.util;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.TimeZone;
-
 import lombok.extern.slf4j.Slf4j;
 
-import com.mb.app.r.dsp.constant.ApplicationConstant;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 /**
- * DateUtility is a Utility class provides functionality for all Date related
- * work
+ * Modern date utility class using Java 8+ time API.
+ * <p>
+ * This utility class provides comprehensive date manipulation functionality
+ * using the modern java.time API instead of legacy Date/Calendar classes.
+ * All methods are thread-safe and immutable.
+ * </p>
  * 
  * @author gsingh5
- *
+ * @version 2.0
+ * @since 1.0
  */
 @Slf4j
-public class DateUtil {
+public final class DateUtil {
 
+    /**
+     * Default date format pattern.
+     */
+    public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd";
+    
+    /**
+     * Default timezone.
+     */
+    public static final String DEFAULT_TIMEZONE = "UTC";
+    
+    /**
+     * Default date formatter.
+     */
+    public static final DateTimeFormatter DEFAULT_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_FORMAT);
+
+    /**
+     * Private constructor to prevent instantiation.
+     */
     private DateUtil() {
-
+        throw new UnsupportedOperationException("Utility class cannot be instantiated");
     }
 
     /**
-     * Method is used to get the formatted previous day's date
+     * Gets the previous day's date formatted as string.
      * 
-     * @param timezone
-     * 
-     * @return String formatted date
-     * 
+     * @param timezone the timezone to use for date calculation
+     * @return formatted date string for previous day
+     * @throws IllegalArgumentException if timezone is invalid
      */
     public static String getPreviousDate(String timezone) {
-        Date date;
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(timezone));
-        calendar.add(Calendar.DAY_OF_YEAR, -1);
-        date = calendar.getTime();
-        return dateFormat.format(date);
+        try {
+            ZoneId zoneId = ZoneId.of(Optional.ofNullable(timezone).orElse(DEFAULT_TIMEZONE));
+            return LocalDate.now(zoneId)
+                    .minusDays(1)
+                    .format(DEFAULT_FORMATTER);
+        } catch (DateTimeException e) {
+            log.error("Invalid timezone: {}", timezone, e);
+            throw new IllegalArgumentException("Invalid timezone: " + timezone, e);
+        }
     }
     
     /**
-     * Method is used to get the back date by passing number of days
+     * Calculates start date by going back specified number of days from end date.
      * 
-     * @param endDate
-     *            End date
-     * @param noOfDaysBack
-     *            number of days back to get the back date
-     * 
-     * @return String formatted date
-     * 
+     * @param endDate the end date as string
+     * @param noOfDaysBack number of days to go back
+     * @return formatted start date string
+     * @throws DateTimeParseException if endDate cannot be parsed
+     * @throws IllegalArgumentException if noOfDaysBack is negative
      */
-    public static String getStartDate(String endDate, int noOfDaysBack) throws java.text.ParseException {
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        DateFormat df = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        Date myDate = df.parse(endDate.trim());
-        c.setTime(myDate);
-        c.add(Calendar.DATE, -(noOfDaysBack - 1));
-        return df.format(new Date(c.getTimeInMillis()));
+    public static String getStartDate(String endDate, int noOfDaysBack) {
+        if (noOfDaysBack < 0) {
+            throw new IllegalArgumentException("Number of days back cannot be negative");
+        }
+        
+        return parseDate(endDate)
+                .minusDays(noOfDaysBack - 1)
+                .format(DEFAULT_FORMATTER);
     }
 
     /**
-	 * Method is used to get the future date by passing number of days
-	 * 
-	 * @param startDate    Start date
-	 * @param noOfDaysBack number of days back to get the back date
-	 * 
-	 * @return String formatted date
-	 * 
-	 */
-	public static String getEndDate(String startDate, int noOfDaysNext) throws java.text.ParseException {
-		Calendar c = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-		DateFormat df = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-		Date myDate = df.parse(startDate.trim());
-		c.setTime(myDate);
-		c.add(Calendar.DATE, noOfDaysNext);
-		return df.format(new Date(c.getTimeInMillis()));
-	}
+     * Calculates end date by adding specified number of days to start date.
+     * 
+     * @param startDate the start date as string
+     * @param noOfDaysNext number of days to add
+     * @return formatted end date string
+     * @throws DateTimeParseException if startDate cannot be parsed
+     * @throws IllegalArgumentException if noOfDaysNext is negative
+     */
+    public static String getEndDate(String startDate, int noOfDaysNext) {
+        if (noOfDaysNext < 0) {
+            throw new IllegalArgumentException("Number of days next cannot be negative");
+        }
+        
+        return parseDate(startDate)
+                .plusDays(noOfDaysNext)
+                .format(DEFAULT_FORMATTER);
+    }
     
     /**
-     * Method is used to check if date is valid or not
+     * Validates if the date range is valid for processing.
+     * <p>
+     * A valid date range must satisfy:
+     * <ul>
+     * <li>Both dates must be parseable</li>
+     * <li>Start date must be before end date</li>
+     * <li>Neither date should be current or future date</li>
+     * </ul>
+     * </p>
      *
-     * @param sDate
-     *            Start Date
-     * @param eDate
-     *            End Date
-     * 
-     * @return boolean true if date is valid false if date is not valid
-     * @throws ParseException
-     * 
+     * @param startDate the start date as string
+     * @param endDate the end date as string
+     * @return true if date range is valid, false otherwise
+     * @throws DateTimeParseException if either date cannot be parsed
      */
-	public static boolean isDateValid(String sDate, String eDate) throws ParseException {
-        boolean isValid = true;
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
+    public static boolean isDateValid(String startDate, String endDate) {
         try {
-            Date dateStart = dateFormat.parse(sDate);
-            Date dateEnd = dateFormat.parse(eDate);
-            if (isFutureDate(dateStart) || isFutureDate(dateEnd) || isCurrentDate(dateStart) || isCurrentDate(dateEnd)) {
-                log.error("Date should not be current or future date");
-                isValid = false;
+            LocalDate start = parseDate(startDate);
+            LocalDate end = parseDate(endDate);
+            LocalDate today = LocalDate.now();
+            
+            if (start.isAfter(end)) {
+                log.error("Start date {} should be before end date {}", startDate, endDate);
+                return false;
             }
-            if (isAfterDay(dateStart, dateEnd)) {
-                log.error("End date should be greater than start date");
-                isValid = false;
+            
+            if (!start.isBefore(today) || !end.isBefore(today)) {
+                log.error("Dates should not be current or future date. Start: {}, End: {}, Today: {}", 
+                         startDate, endDate, today);
+                return false;
             }
-        } catch (ParseException e) {
-            log.error("Error while validating date! " + e);
+            
+            return true;
+        } catch (DateTimeParseException e) {
+            log.error("Error parsing dates. Start: {}, End: {}", startDate, endDate, e);
             throw e;
         }
-        return isValid;
     }
 
     /**
-     * Method is used to check if date is future date
+     * Checks if the given date is in the future.
      *
-     * @param date
-     *            {@link java.util.Date}
-     * 
-     * @return boolean true if date is future date false if date is not future
-     *         date
-     * 
+     * @param date the LocalDate to check
+     * @return true if date is after today, false otherwise
      */
-    public static boolean isFutureDate(Date date) {
-        Date currentDate = new Date();
-        Calendar calDate = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        calDate.setTime(date);
-        Calendar calCurrent = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        calCurrent.setTime(currentDate);
-        if (calDate.get(Calendar.ERA) < calCurrent.get(Calendar.ERA))
-            return false;
-        if (calDate.get(Calendar.ERA) > calCurrent.get(Calendar.ERA))
-            return true;
-        if (calDate.get(Calendar.YEAR) < calCurrent.get(Calendar.YEAR))
-            return false;
-        if (calDate.get(Calendar.YEAR) > calCurrent.get(Calendar.YEAR))
-            return true;
-        return calDate.get(Calendar.DAY_OF_YEAR) > calCurrent.get(Calendar.DAY_OF_YEAR);
+    public static boolean isFutureDate(LocalDate date) {
+        return date.isAfter(LocalDate.now());
+    }
+    
+    /**
+     * Checks if the given date string represents a future date.
+     *
+     * @param dateString the date string to check
+     * @return true if date is after today, false otherwise
+     * @throws DateTimeParseException if dateString cannot be parsed
+     */
+    public static boolean isFutureDate(String dateString) {
+        return isFutureDate(parseDate(dateString));
     }
 
     /**
-     * Method is used to check if date is current date
+     * Checks if the given date is today's date.
      *
-     * @param date
-     *            {@link java.util.Date}
-     * 
-     * @return boolean true if date is current date false if date is not current
-     *         date
-     * 
+     * @param date the LocalDate to check
+     * @return true if date is today, false otherwise
      */
-    public static boolean isCurrentDate(Date date) {
-        Date currentDate = new Date();
-        Calendar cal1 = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        cal1.setTime(date);
-        Calendar cal2 = Calendar.getInstance(TimeZone.getTimeZone(ApplicationConstant.TIMEZONE));
-        cal2.setTime(currentDate);
-        if (cal1.get(Calendar.ERA) < cal2.get(Calendar.ERA))
-            return false;
-        if (cal1.get(Calendar.ERA) > cal2.get(Calendar.ERA))
-            return true;
-        if (cal1.get(Calendar.YEAR) < cal2.get(Calendar.YEAR))
-            return false;
-        if (cal1.get(Calendar.YEAR) > cal2.get(Calendar.YEAR))
-            return true;
-        return cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
+    public static boolean isCurrentDate(LocalDate date) {
+        return date.equals(LocalDate.now());
     }
     
     /**
-     * Method is used to get the date by passing the before date
-     * 
-     * @param currentDateString
-     *            Date
-     * @param days
-     * 
-     * @return String date
-     * 
-     */
-    public static String getNDaysBeforeGivenDate(String currentDateString, int days) throws ParseException {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        String startDate = "";
-        Date date;
-        long millisInDay = 1000 * 60 * 60 * 24l;
-        date = dateFormat.parse(currentDateString);
-        startDate = dateFormat.format(date.getTime() - millisInDay * days);
-        return startDate;
-    }
-    
-    /**
-     * Method is used to get the date by passing the before date
-     * 
-     * @param currentDateString
-     *            Date
-     * @param days
-     * 
-     * @return String date
-     * 
-     */
-    public static String getNDaysAfterGivenDate(String currentDateString, int days) throws ParseException {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        String startDate = "";
-        Date date;
-        long millisInDay = 1000 * 60 * 60 * 24l;
-        date = dateFormat.parse(currentDateString);
-        startDate = dateFormat.format(date.getTime() + millisInDay * days);
-        return startDate;
-    }
-    
-    /**
-     * Method is used to get the difference between two dates
-     * 
-     * @param sDate
-     *            Start Date
-     * @param endDate
-     *            End Date
-     * 
-     * @return String formatted date
-     * 
-     */
-    public static int daysBetweenTwoDates(String sDate, String endDate) throws ParseException {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(sdf.parse(sDate));
-        long startDateMS = cal.getTimeInMillis();
-        cal.setTime(sdf.parse(endDate));
-        long endDateMS = cal.getTimeInMillis();
-        long diff = endDateMS - startDateMS;
-        int numOfDays = (int) (diff / (1000 * 60 * 60 * 24));
-        return numOfDays;
-    }
-    
-    /**
-     * Method is used to check if start date is less than end date
+     * Checks if the given date string represents today's date.
      *
-     * @param date1
-     *            Object of {@link java.util.Date} class
-     * @param date2
-     *            Object of {@link java.util.Date} class
-     * 
-     * @return boolean true if start date is less than end date false if start
-     *         date is greater than end date
-     * 
+     * @param dateString the date string to check
+     * @return true if date is today, false otherwise
+     * @throws DateTimeParseException if dateString cannot be parsed
      */
-    public static boolean isAfterDay(Date date1, Date date2) {
-        Calendar cal1 = Calendar.getInstance();
-        cal1.setTime(date1);
-        Calendar cal2 = Calendar.getInstance();
-        cal2.setTime(date2);
-        if (cal1.get(Calendar.YEAR) < cal2.get(Calendar.YEAR))
-            return false;
-        if (cal1.get(Calendar.YEAR) > cal2.get(Calendar.YEAR))
-            return true;
-        return cal1.get(Calendar.DAY_OF_YEAR) > cal2.get(Calendar.DAY_OF_YEAR);
+    public static boolean isCurrentDate(String dateString) {
+        return isCurrentDate(parseDate(dateString));
     }
     
     /**
-     * Method is used to get the start date of the previous month
+     * Gets the date that is N days before the given date.
      * 
-     * @param timezone
+     * @param currentDateString the reference date as string
+     * @param days number of days to subtract (must be positive)
+     * @return formatted date string N days before the given date
+     * @throws DateTimeParseException if currentDateString cannot be parsed
+     * @throws IllegalArgumentException if days is negative
+     */
+    public static String getNDaysBeforeGivenDate(String currentDateString, int days) {
+        if (days < 0) {
+            throw new IllegalArgumentException("Days must be positive");
+        }
+        
+        return parseDate(currentDateString)
+                .minusDays(days)
+                .format(DEFAULT_FORMATTER);
+    }
+    
+    /**
+     * Gets the date that is N days after the given date.
      * 
-     * @return String formatted date
+     * @param currentDateString the reference date as string
+     * @param days number of days to add (must be positive)
+     * @return formatted date string N days after the given date
+     * @throws DateTimeParseException if currentDateString cannot be parsed
+     * @throws IllegalArgumentException if days is negative
+     */
+    public static String getNDaysAfterGivenDate(String currentDateString, int days) {
+        if (days < 0) {
+            throw new IllegalArgumentException("Days must be positive");
+        }
+        
+        return parseDate(currentDateString)
+                .plusDays(days)
+                .format(DEFAULT_FORMATTER);
+    }
+    
+    /**
+     * Calculates the number of days between two dates.
      * 
+     * @param startDate the start date as string
+     * @param endDate the end date as string
+     * @return number of days between the dates (positive if endDate is after startDate)
+     * @throws DateTimeParseException if either date cannot be parsed
+     */
+    public static long daysBetweenTwoDates(String startDate, String endDate) {
+        LocalDate start = parseDate(startDate);
+        LocalDate end = parseDate(endDate);
+        return ChronoUnit.DAYS.between(start, end);
+    }
+    
+    /**
+     * Checks if the first date is after the second date.
+     *
+     * @param date1 the first date
+     * @param date2 the second date
+     * @return true if date1 is after date2, false otherwise
+     */
+    public static boolean isAfterDay(LocalDate date1, LocalDate date2) {
+        return date1.isAfter(date2);
+    }
+    
+    /**
+     * Checks if the first date string represents a date after the second date string.
+     *
+     * @param date1String the first date as string
+     * @param date2String the second date as string
+     * @return true if date1 is after date2, false otherwise
+     * @throws DateTimeParseException if either date cannot be parsed
+     */
+    public static boolean isAfterDay(String date1String, String date2String) {
+        return isAfterDay(parseDate(date1String), parseDate(date2String));
+    }
+    
+    /**
+     * Gets the first day of the previous month.
+     * 
+     * @param timezone the timezone to use for calculation
+     * @return formatted date string for the first day of previous month
+     * @throws IllegalArgumentException if timezone is invalid
      */
     public static String getStartDateOfPreviousMonth(String timezone) {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        cal.set(Calendar.DATE, 1);
-        return dateFormat.format(cal.getTime());
+        try {
+            ZoneId zoneId = ZoneId.of(Optional.ofNullable(timezone).orElse(DEFAULT_TIMEZONE));
+            return LocalDate.now(zoneId)
+                    .minusMonths(1)
+                    .withDayOfMonth(1)
+                    .format(DEFAULT_FORMATTER);
+        } catch (DateTimeException e) {
+            log.error("Invalid timezone: {}", timezone, e);
+            throw new IllegalArgumentException("Invalid timezone: " + timezone, e);
+        }
     }
     
     /**
-     * Method is used to get the last date of the previous month
+     * Gets the last day of the previous month.
      * 
-     * @param timezone
-     * 
-     * @return String formatted date
-     * 
+     * @param timezone the timezone to use for calculation
+     * @return formatted date string for the last day of previous month
+     * @throws IllegalArgumentException if timezone is invalid
      */
     public static String getLastDateOfPreviousMonth(String timezone) {
-        DateFormat dateFormat = new SimpleDateFormat(ApplicationConstant.DATE_FORMAT);
-        dateFormat.setTimeZone(TimeZone.getTimeZone(timezone));
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
-        return dateFormat.format(cal.getTime());
+        try {
+            ZoneId zoneId = ZoneId.of(Optional.ofNullable(timezone).orElse(DEFAULT_TIMEZONE));
+            YearMonth previousMonth = YearMonth.now(zoneId).minusMonths(1);
+            return previousMonth.atEndOfMonth().format(DEFAULT_FORMATTER);
+        } catch (DateTimeException e) {
+            log.error("Invalid timezone: {}", timezone, e);
+            throw new IllegalArgumentException("Invalid timezone: " + timezone, e);
+        }
+    }
+    
+    /**
+     * Parses a date string using the default formatter.
+     * 
+     * @param dateString the date string to parse
+     * @return LocalDate object
+     * @throws DateTimeParseException if the string cannot be parsed
+     */
+    private static LocalDate parseDate(String dateString) {
+        if (dateString == null || dateString.trim().isEmpty()) {
+            throw new IllegalArgumentException("Date string cannot be null or empty");
+        }
+        return LocalDate.parse(dateString.trim(), DEFAULT_FORMATTER);
+    }
+    
+    /**
+     * Gets the current date in the specified timezone.
+     * 
+     * @param timezone the timezone to use
+     * @return formatted current date string
+     * @throws IllegalArgumentException if timezone is invalid
+     */
+    public static String getCurrentDate(String timezone) {
+        try {
+            ZoneId zoneId = ZoneId.of(Optional.ofNullable(timezone).orElse(DEFAULT_TIMEZONE));
+            return LocalDate.now(zoneId).format(DEFAULT_FORMATTER);
+        } catch (DateTimeException e) {
+            log.error("Invalid timezone: {}", timezone, e);
+            throw new IllegalArgumentException("Invalid timezone: " + timezone, e);
+        }
+    }
+    
+    /**
+     * Formats a LocalDate using a custom pattern.
+     * 
+     * @param date the date to format
+     * @param pattern the pattern to use for formatting
+     * @return formatted date string
+     * @throws IllegalArgumentException if pattern is invalid
+     */
+    public static String formatDate(LocalDate date, String pattern) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+            return date.format(formatter);
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid date pattern: {}", pattern, e);
+            throw new IllegalArgumentException("Invalid date pattern: " + pattern, e);
+        }
     }
 }

@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test.util;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
@@ -12,7 +12,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
 import org.apache.commons.lang3.time.DateUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import com.mb.app.r.dsp.constant.ApplicationConstant;
 import com.mb.app.r.dsp.test.serviceImpl.BaseTest;
 import com.mb.app.r.dsp.util.DateUtil;
@@ -32,12 +32,12 @@ public class DateUtilTest extends BaseTest {
      *             the invocation target exception
      */
     @Test
-    public void testPrivateConstructors() throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    public void testPrivateConstructors() throws InstantiationException, IllegalAccessException, IllegalArgumentException {
         final Constructor<?>[] constructors = DateUtil.class.getDeclaredConstructors();
         for (Constructor<?> constructor : constructors) {
             assertTrue(Modifier.isPrivate(constructor.getModifiers()));
             constructor.setAccessible(true);
-            constructor.newInstance();
+            assertThrows(InvocationTargetException.class, () -> constructor.newInstance());
         }
     }
 
@@ -118,9 +118,9 @@ public class DateUtilTest extends BaseTest {
      * 
      */
     @Test
-    public void testIsCurrentDate() throws ParseException {
-        Date date = new Date();
-        assertTrue(DateUtil.isCurrentDate(date) == true);
+    void testIsCurrentDate() throws ParseException {
+        String dateStr = java.time.LocalDate.now().toString();
+        assertTrue(DateUtil.isCurrentDate(dateStr));
     }
     
     /**
@@ -133,13 +133,9 @@ public class DateUtilTest extends BaseTest {
      * 
      */
     @Test
-    public void testIsCurrentDateYearGerater() throws ParseException {
-        Date date = new Date();
-        Calendar c = Calendar.getInstance(); 
-        c.setTime(date); 
-        c.add(Calendar.YEAR, 1);
-        date = c.getTime();
-        assertTrue(DateUtil.isCurrentDate(date) == true);
+    void testIsCurrentDateYearGerater() throws ParseException {
+        String dateStr = java.time.LocalDate.now().plusYears(1).toString();
+        assertFalse(DateUtil.isCurrentDate(dateStr));
     }
     
     /**
@@ -152,13 +148,9 @@ public class DateUtilTest extends BaseTest {
      * 
      */
     @Test
-    public void testIsCurrentDateYearLess() throws ParseException {
-        Date date = new Date();
-        Calendar c = Calendar.getInstance(); 
-        c.setTime(date); 
-        c.add(Calendar.YEAR, -1);
-        date = c.getTime();
-        assertTrue(DateUtil.isCurrentDate(date) == false);
+    void testIsCurrentDateYearLess() throws ParseException {
+        String dateStr = java.time.LocalDate.now().minusYears(1).toString();
+        assertFalse(DateUtil.isCurrentDate(dateStr));
     }
     
     /**

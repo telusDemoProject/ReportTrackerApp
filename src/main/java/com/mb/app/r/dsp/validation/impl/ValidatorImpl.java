@@ -1,6 +1,5 @@
 package com.mb.app.r.dsp.validation.impl;
 
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -36,17 +35,12 @@ public class ValidatorImpl implements ValidatorService<RequestData> {
     @Override
     public boolean validateDailyDate(RequestData requestData) {
     	boolean isValid = false;
-        try {
-        	if (DateUtil.isDateValid(requestData.getStartDate(), requestData.getEndDate())) {
-				if (DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate()) <= 6) {
-					isValid = true;
-				} else {
-					log.error(requestData.getFileType() + " :: Please enter the dates within range of max one day");
-				}
-            }
-        } catch (ParseException e) {
-            log.error("Error occured while validating date:" + e);
-            isValid = false;
+        if (DateUtil.isDateValid(requestData.getStartDate(), requestData.getEndDate())) {
+			if (DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate()) <= 6) {
+				isValid = true;
+			} else {
+				log.error(requestData.getFileType() + " :: Please enter the dates within range of max one day");
+			}
         }
         return isValid;
     }
@@ -63,17 +57,12 @@ public class ValidatorImpl implements ValidatorService<RequestData> {
     @Override
     public boolean validateMonthlyDate(RequestData requestData) {
     	boolean isValid = false;
-        try {
-        	if (DateUtil.isDateValid(requestData.getStartDate(), requestData.getEndDate())) {
-				if (DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate()) <= 31) {
-					isValid = true;
-				} else {
-					log.error(requestData.getFileType() + " :: Please enter the dates within range of max 31 days");
-				}
-            }
-        } catch (ParseException e) {
-            log.error("Error occured while validating date:" + e);
-            isValid = false;
+        if (DateUtil.isDateValid(requestData.getStartDate(), requestData.getEndDate())) {
+			if (DateUtil.daysBetweenTwoDates(requestData.getStartDate(), requestData.getEndDate()) <= 31) {
+				isValid = true;
+			} else {
+				log.error(requestData.getFileType() + " :: Please enter the dates within range of max 31 days");
+			}
         }
         return isValid;
     }

@@ -3,7 +3,7 @@ package com.mb.app.r.dsp.test.daoImpl;
 import java.io.IOException;
 
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -41,7 +41,7 @@ public class JiraAuthenticateDAOTest extends BaseTest{
      *             the exception
      */
     @Test
-    public void testFetchToken() throws IOException{
+    void testFetchToken() throws IOException{
 	AuthRequestData requestData = new AuthRequestData();
 	requestData.setLogin("test");
 	requestData.setPassword("test123");

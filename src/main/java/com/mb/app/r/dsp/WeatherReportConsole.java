@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -40,7 +41,7 @@ public class WeatherReportConsole {
     private CsvExporter csvExporter;
 
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = new SpringApplicationBuilder(WeatherReportConsole.class).web(false).run(args);
+        ConfigurableApplicationContext context = new SpringApplicationBuilder(WeatherReportConsole.class).web(WebApplicationType.NONE).run(args);
         log.info("Weather report process has started.");
         WeatherReportConsole weatherReport = context.getBean(WeatherReportConsole.class);
         weatherReport.run();

@@ -1,7 +1,7 @@
 package com.mb.app.r.dsp.test;
 
 import com.mb.app.r.dsp.JiraConsole;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ConfigurableApplicationContext;

@@ -3,29 +3,33 @@ package com.mb.app.r.dsp.service.impl;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mb.app.r.dsp.service.JiraAuthenticateService;
 import lombok.extern.slf4j.Slf4j;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mb.app.r.dsp.beans.AuthRequestData;
-import com.mb.app.r.dsp.beans.AuthResponseData;
 import com.mb.app.r.dsp.beans.RequestData;
 import com.mb.app.r.dsp.configuration.AppConfiguration;
 import com.mb.app.r.dsp.dao.JiraAuthenticateDAO;
 
 /**
- *  Provides implementation to authenticate and fetch token for the Jira API
+ * Service implementation for Jira API authentication using modern Java features.
+ * <p>
+ * This service handles authentication with the Jira API, manages credentials
+ * from environment variables, and provides token-based authentication with
+ * comprehensive error handling and logging.
+ * </p>
  * 
  * @author jsharma
- *
+ * @version 2.0
+ * @since 1.0
  */
-
 @Slf4j
 @Service
 public class JiraAuthenticateServiceImpl implements JiraAuthenticateService {
@@ -41,44 +45,92 @@ public class JiraAuthenticateServiceImpl implements JiraAuthenticateService {
 
 
     /**
+     * Authenticates with Jira API and retrieves access token.
+     * <p>
+     * This method loads credentials from environment variables, creates an
+     * authentication request, and processes the response to extract the token.
+     * Uses modern Optional handling for null safety.
+     * </p>
      * 
-     * Used to fetch the report status like completed or not
-     * 
-     * @param reportId
-     *            report Id
-     * 
-     * @return boolean status of report
-     * @throws IOException
-     * 
-     * 
+     * @param requestData the request context containing market information
+     * @return authentication token if successful, empty string if no token found, null if authentication failed
+     * @throws IOException if there's an error processing the authentication response
+     * @throws IllegalStateException if required environment variables are missing
      */
     @Override
     public String authenticate(RequestData requestData) throws IOException {
-        log.info("Starting to authenticate for Jira");
+        log.info("Starting Jira authentication process");
         
-        Map <String, String> map = System.getenv();
-        appConfiguration.setLogin(map.get("LOGIN"));
-        appConfiguration.setPassword(map.get("PASS"));
-        
-        AuthRequestData authrequestData = new AuthRequestData();
-        authrequestData.setLogin(appConfiguration.getLogin());
-        authrequestData.setPassword(appConfiguration.getPassword());
-        authrequestData.setTokenExpirationInMinutes("1440");
-        AuthResponseData authResponseData;
-        ResponseEntity<Object> authResponse = jiraAuthenticateDAO.fetchRefreshToken(appConfiguration.getAuthURL(), authrequestData);
-        if(authResponse.getStatusCode()==HttpStatus.OK){
-            LinkedHashMap authDataMap=(LinkedHashMap)authResponse.getBody();
-            if(null != authDataMap.get("Token")) {
-				return (String) authDataMap.get("Token");
-			}else {
-				log.info("No schedule found for the partner : " + requestData.getMarketBean().getPartnerId());
-				return StringUtils.EMPTY;
-			}
-            //return authResponseData.getToken();
+        try {
+            AuthRequestData authRequest = createAuthRequest();
+            
+            if (!authRequest.isValid()) {
+                throw new IllegalStateException("Invalid authentication credentials from environment variables");
+            }
+            
+            ResponseEntity<Object> authResponse = jiraAuthenticateDAO
+                    .fetchRefreshToken(appConfiguration.getAuthURL(), authRequest);
+            
+            return processAuthResponse(authResponse, requestData)
+                    .orElse(null);
+                    
+        } finally {
+            log.info("Jira authentication process completed");
         }
-        log.info("Ended to authenticate for Jira");
-        return null;
     }
-
+    
+    /**
+     * Creates authentication request from environment variables.
+     * 
+     * @return configured AuthRequestData
+     * @throws IllegalStateException if required environment variables are missing
+     */
+    private AuthRequestData createAuthRequest() {
+        Map<String, String> env = System.getenv();
+        
+        String login = Optional.ofNullable(env.get("LOGIN"))
+                .filter(s -> !s.isBlank())
+                .orElseThrow(() -> new IllegalStateException("LOGIN environment variable is required"));
+                
+        String password = Optional.ofNullable(env.get("PASS"))
+                .filter(s -> !s.isBlank())
+                .orElseThrow(() -> new IllegalStateException("PASS environment variable is required"));
+        
+        // Update configuration for backward compatibility
+        appConfiguration.setLogin(login);
+        appConfiguration.setPassword(password);
+        
+        return AuthRequestData.builder()
+                .login(login)
+                .password(password)
+                .tokenExpirationInMinutes("1440")
+                .build();
+    }
+    
+    /**
+     * Processes authentication response and extracts token.
+     * 
+     * @param authResponse the HTTP response from authentication API
+     * @param requestData the original request context
+     * @return Optional containing the token if successful
+     */
+    private Optional<String> processAuthResponse(ResponseEntity<Object> authResponse, RequestData requestData) {
+        if (authResponse.getStatusCode() != HttpStatus.OK) {
+            log.error("Authentication failed with status: {}", authResponse.getStatusCode());
+            return Optional.empty();
+        }
+        
+        return Optional.ofNullable(authResponse.getBody())
+                .filter(LinkedHashMap.class::isInstance)
+                .map(LinkedHashMap.class::cast)
+                .map(authDataMap -> (String) authDataMap.get("Token"))
+                .filter(token -> token != null && !token.isBlank())
+                .or(() -> {
+                    requestData.getMarketBeanOptional()
+                            .ifPresent(marketBean -> 
+                                log.info("No token found for partner: {}", marketBean.getPartnerId()));
+                    return Optional.empty();
+                });
+    }
 
 }

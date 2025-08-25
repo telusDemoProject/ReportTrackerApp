@@ -1,12 +1,12 @@
 package com.mb.app.r.dsp.test.serviceImpl;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.json.simple.parser.ParseException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -47,7 +47,7 @@ public class JiraReportDataServiceTest extends BaseTest {
 	 * @throws org.json.simple.parser.ParseException
 	 */
 	@Test
-	public void testGetJiraIDFReportStatus() throws IOException, ParseException {
+	void testGetJiraIDFReportStatus() throws IOException, ParseException {
 		MarketBean marketBean = new MarketBean();
 		marketBean.setTimeZone("EST5EDT");
 		marketBean.setPartnerId("wsc5r0j");
